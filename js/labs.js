@@ -106,7 +106,7 @@
         let w = number(start.input, "Initial w");
         const eta = number(rate.input, "Learning rate");
         const count = number(steps.input, "Number of updates");
-        if (!(eta > 0 && eta <= 1)) throw new Error("For this demonstration, learning rate must be between 0 and 1.");
+        if (!(eta > 0 && eta < 1)) throw new Error("For this demonstration, learning rate must be greater than 0 and less than 1.");
         if (!Number.isInteger(count) || count < 1 || count > 30) throw new Error("Choose an integer from 1 to 30 updates.");
         const rows = [];
         rows.push("Step 0: w = " + fmt(w) + ", f(w) = " + fmt((w - 3) ** 2));
