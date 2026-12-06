@@ -157,7 +157,7 @@
         ["Measurable stakeholder value", value.input.value],
         ["Risks and oversight", risks.input.value]
       ];
-      const missing = entries.filter((entry, index) => index > 0 && !entry[1].trim()).map(entry => entry[0]);
+      const missing = entries.filter(entry => !entry[1].trim()).map(entry => entry[0]);
       if (missing.length) {
         status.textContent = "Complete these planning fields before generating: " + missing.join(", ") + ".";
         return;
