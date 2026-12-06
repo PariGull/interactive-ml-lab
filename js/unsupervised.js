@@ -53,6 +53,18 @@
     return Number.isFinite(value) ? value.toFixed(digits === undefined ? 4 : digits) : "—";
   }
 
+  function standardizeMatrix(X) {
+    const width = X[0].length;
+    const means = Array.from({ length: width }, (_, j) =>
+      X.reduce((sum, row) => sum + row[j], 0) / X.length);
+    const scales = Array.from({ length: width }, (_, j) => {
+      const variance = X.reduce((sum, row) => sum + (row[j] - means[j]) ** 2, 0) / X.length;
+      const sd = Math.sqrt(variance);
+      return sd > 1e-12 ? sd : 1;
+    });
+    return X.map(row => row.map((value, j) => (value - means[j]) / scales[j]));
+  }
+
   function buildModel(method, k) {
     const first = global.MLUnsupervisedPart1;
     const second = global.MLUnsupervisedPart2;
@@ -182,14 +194,21 @@
         const method = methodSelect.value;
         const k = Number(clusterSelect.value);
         const model = buildModel(method, k);
+        const XScaled = standardizeMatrix(X);
         let embedding;
         let labels = null;
         if (method === "kmeans") {
-          labels = model.fitPredict(X);
-          // K-Means centroids live in the original two-dimensional feature space.
+          // Cluster assignments use standardized features so annual spend does
+          // not dominate monthly visits merely because its units are larger.
+          labels = model.fitPredict(XScaled);
+          // Display the same assignments on the original feature axes.
           embedding = X.map(row => row.slice());
-        } else {
+        } else if (method === "pca") {
+          // The PCA estimator standardizes internally when configured above.
           embedding = model.fitTransform(X);
+        } else {
+          // MDS, Isomap, and LLE use Euclidean neighborhoods/distances.
+          embedding = model.fitTransform(XScaled);
         }
         renderScatterPlot(plot, embedding, labels, METHODS[method].label);
 
@@ -254,7 +273,7 @@
         table.appendChild(body);
         diagnostics.appendChild(table);
         diagnostics.appendChild(el("p", "lab-explanation",
-          "The plot is a two-dimensional representation. For PCA/MDS/Isomap/LLE, distances and axes have method-specific meanings; for K-Means, the points remain in the original feature space and colors indicate cluster assignments."));
+          "The plot is a two-dimensional representation. PCA standardizes internally; K-Means, MDS, Isomap, and LLE use z-score standardized input because the dataset features have different scales. For K-Means, the displayed points remain on the original feature axes while colors show assignments learned from standardized features."));
       } catch (error) {
         diagnostics.appendChild(el("p", "error-message", error && error.message ? error.message : String(error)));
       }
