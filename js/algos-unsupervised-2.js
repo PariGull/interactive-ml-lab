@@ -140,9 +140,10 @@
 
     fitTransform(input) {
       if (!Array.isArray(input) || input.length === 0) throw new Error("Provide a distance matrix or feature matrix.");
-      const isDistanceMatrix = input.length === input[0].length &&
-        input.every(row => Array.isArray(row) && row.length === input.length);
-      const distances = isDistanceMatrix ? input : pairwiseDistances(input);
+      // fitTransform accepts observations; use fit(distanceMatrix) when the
+      // caller already has a dissimilarity matrix. This avoids guessing from
+      // shape alone, since a square feature matrix is also possible.
+      const distances = pairwiseDistances(input);
       this.fit(distances);
       return this.embedding.map(row => row.slice());
     }
@@ -250,7 +251,7 @@
 
   function solveLinearSystem(matrix, vector, ridge) {
     const n = vector.length;
-    const A = matrix.map((row, i) => row.map(value => value + (i === 0 ? ridge : ridge)));
+    const A = matrix.map((row, i) => row.map((value, j) => value + (i === j ? ridge : 0)));
     const b = vector.slice();
     for (let column = 0; column < n; column += 1) {
       let pivot = column;
