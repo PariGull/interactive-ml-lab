@@ -2,7 +2,7 @@
 
 **Theme:** From Mathematical Knowledge to Interactive Digital Artifacts  
 **Course:** MATH 461 — Fundamentals of Machine Learning  
-**Implementation:** HTML, CSS, and dependency-free browser JavaScript, with optional Python/scikit-learn starter examples.
+**Implementation:** HTML, CSS, browser JavaScript, and an on-demand MediaPipe Tasks Vision dependency for face detection, with optional Python/scikit-learn starter examples.
 
 A browser-based machine-learning learning environment. It connects mathematical foundations to working algorithm implementations, guided experiments, evaluation, real-world problem formulation, and digital artifact design.
 
@@ -13,7 +13,7 @@ A browser-based machine-learning learning environment. It connects mathematical 
 - Mathematical foundations: vectors, distances, feature scaling, matrices, probability, and data previews.
 - Supervised algorithms: KNN, Gaussian Naive Bayes, Linear Regression, Logistic Regression, linear SVM, Decision Tree, and Random Forest.
 - Unsupervised algorithms: PCA, K-Means, classical MDS, Isomap, and Locally Linear Embedding (LLE).
-- Browser-native face-detection demonstration where the browser supports the experimental `FaceDetector` API.
+- In-browser face detection using MediaPipe Tasks Vision and a pretrained BlazeFace model.
 - Guided practical exercises for distance, gradient descent, impurity, sigmoid probability, and K-Means assignment.
 - Applied problem catalogue, public dataset references, and Python/scikit-learn starter examples.
 - Digital artifact gallery, model-card generator, and confusion-matrix metric calculator.
@@ -22,7 +22,7 @@ A browser-based machine-learning learning environment. It connects mathematical 
 
 ## Run locally
 
-The site has no build step, package installation, API key, backend, or third-party JavaScript dependency.
+The site has no build step, package installation, API key, or backend. Core learning modules use local JavaScript; the face-detection lab loads MediaPipe Tasks Vision, its WASM runtime, and a pretrained model on demand from public CDNs.
 
 From the repository root, run one of the following:
 
@@ -157,7 +157,7 @@ The Applications section includes starter code for:
 - Random Forest research exercise on Breast Cancer Wisconsin.
 - K-Means customer segmentation using the exported synthetic CSV.
 
-These examples require Python and scikit-learn in the user's local environment. The website itself does not execute Python.
+These examples require Python and scikit-learn in the user's local environment. The website itself does not execute Python. The face-detection workspace is the only feature that loads an external JavaScript computer-vision library at runtime.
 
 ## Publish with GitHub Pages
 
