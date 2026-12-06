@@ -1,0 +1,290 @@
+/* ==========================================================================
+ * INTERACTIVE ML LAB — KNOWLEDGE ASSESSMENT
+ *
+ * A self-check quiz covering mathematical foundations, supervised learning,
+ * unsupervised learning, validation, and responsible model use.
+ * ========================================================================== */
+(function (global) {
+  "use strict";
+
+  const QUESTIONS = [
+    {
+      topic: "Mathematical foundations",
+      question: "What does the dot product of two vectors measure?",
+      options: [
+        "The element-wise maximum of the vectors",
+        "A scalar combining corresponding components; it also relates to alignment",
+        "The number of rows in a matrix",
+        "The probability that the vectors are independent"
+      ],
+      answer: 1,
+      explanation: "The dot product is the sum of pairwise component products. It connects vector magnitude and angle through a·b = ||a|| ||b|| cos θ."
+    },
+    {
+      topic: "Mathematical foundations",
+      question: "Why is feature scaling often important for K-Nearest Neighbors?",
+      options: [
+        "KNN requires every feature to be an integer",
+        "Scaling removes all outliers",
+        "Distance calculations can be dominated by features with larger numerical scales",
+        "Scaling guarantees perfect classification"
+      ],
+      answer: 2,
+      explanation: "KNN uses a distance metric. A feature measured in thousands can dominate another measured between zero and one unless the scales are considered."
+    },
+    {
+      topic: "Regression",
+      question: "In ordinary least-squares linear regression, what quantity is minimized?",
+      options: [
+        "The sum of squared residuals",
+        "The number of input features",
+        "The maximum feature value",
+        "The number of training observations"
+      ],
+      answer: 0,
+      explanation: "Ordinary least squares minimizes Σᵢ(yᵢ − ŷᵢ)², often expressed as mean squared error."
+    },
+    {
+      topic: "Classification",
+      question: "What is the main role of the sigmoid function in binary Logistic Regression?",
+      options: [
+        "To compute Euclidean distance",
+        "To convert a real-valued score into a value between zero and one",
+        "To select the number of clusters",
+        "To calculate a covariance matrix"
+      ],
+      answer: 1,
+      explanation: "The sigmoid σ(z)=1/(1+e⁻ᶻ) maps a linear score to a probability-like value used for binary classification."
+    },
+    {
+      topic: "Classification",
+      question: "Which loss function is characteristic of a standard soft-margin SVM?",
+      options: [
+        "Hinge loss",
+        "Absolute percentage loss",
+        "K-Means inertia",
+        "Reconstruction cross-covariance"
+      ],
+      answer: 0,
+      explanation: "Hinge loss max(0, 1 − y f(x)) penalizes observations that violate the unit margin or are misclassified."
+    },
+    {
+      topic: "Classification",
+      question: "What assumption is central to Naive Bayes?",
+      options: [
+        "All classes have identical sizes",
+        "Features are conditionally independent given the class",
+        "Every feature must be normally distributed in the full dataset",
+        "The decision boundary must be linear"
+      ],
+      answer: 1,
+      explanation: "Naive Bayes factorizes the class-conditional likelihood into feature-wise terms under a conditional-independence assumption."
+    },
+    {
+      topic: "Trees and ensembles",
+      question: "What does Gini impurity measure at a decision-tree node?",
+      options: [
+        "The average distance to the nearest centroid",
+        "The uncertainty or class mixture in the node",
+        "The number of principal components",
+        "The margin width of an SVM"
+      ],
+      answer: 1,
+      explanation: "Gini impurity is 1 − Σₖ pₖ². It is zero when the node contains only one class."
+    },
+    {
+      topic: "Trees and ensembles",
+      question: "How does a Random Forest create diversity among its trees?",
+      options: [
+        "By training every tree on exactly the same rows and features",
+        "By using bootstrap samples and randomized feature subsets",
+        "By removing all decision thresholds",
+        "By averaging class labels before training"
+      ],
+      answer: 1,
+      explanation: "Bootstrap sampling and feature subsampling create varied trees whose aggregate vote can reduce variance."
+    },
+    {
+      topic: "Unsupervised learning",
+      question: "What does K-Means minimize?",
+      options: [
+        "Within-cluster sum of squared distances to centroids",
+        "Binary cross-entropy",
+        "The number of eigenvectors",
+        "The total number of missing values"
+      ],
+      answer: 0,
+      explanation: "K-Means minimizes the within-cluster sum of squares by alternating assignment and centroid-update steps."
+    },
+    {
+      topic: "Unsupervised learning",
+      question: "What does a principal component represent?",
+      options: [
+        "A class label assigned by a tree",
+        "A direction in feature space capturing variance, orthogonal to other principal directions",
+        "A randomly selected training observation",
+        "A threshold chosen by Logistic Regression"
+      ],
+      answer: 1,
+      explanation: "PCA finds orthogonal directions from the covariance structure, ordered by the variance they explain."
+    },
+    {
+      topic: "Unsupervised learning",
+      question: "What is the key geometric idea behind Isomap?",
+      options: [
+        "Replace all distances with class probabilities",
+        "Approximate manifold geodesic distances using shortest paths in a neighborhood graph",
+        "Use only the largest feature value",
+        "Fit a separate linear regression to each class"
+      ],
+      answer: 1,
+      explanation: "Isomap connects nearby observations, estimates shortest-path distances on that graph, then embeds the resulting geodesic distances."
+    },
+    {
+      topic: "Model evaluation",
+      question: "Why must the test set remain separate from model fitting and tuning?",
+      options: [
+        "To make the training set smaller for its own sake",
+        "To obtain a less biased estimate of performance on unseen observations",
+        "Because test data cannot contain numeric values",
+        "To guarantee that the model has no errors"
+      ],
+      answer: 1,
+      explanation: "Repeatedly using test outcomes to make modelling decisions leaks information and makes the reported test performance optimistic."
+    },
+    {
+      topic: "Model evaluation",
+      question: "For an imbalanced classification task, which metric can be more informative than accuracy alone?",
+      options: [
+        "Recall or precision, interpreted with the task's error costs",
+        "The number of columns in the input matrix",
+        "The training runtime only",
+        "The maximum feature value"
+      ],
+      answer: 0,
+      explanation: "Precision and recall expose different error types and are often more informative when one class is rare. The correct metric depends on the decision context."
+    },
+    {
+      topic: "Responsible machine learning",
+      question: "What should be done before deploying a model in a consequential real-world workflow?",
+      options: [
+        "Assume synthetic teaching results will transfer to real users",
+        "Remove all documentation to simplify the interface",
+        "Validate on representative data, examine subgroup errors, document limits, and define human oversight",
+        "Optimize only the training accuracy"
+      ],
+      answer: 2,
+      explanation: "Responsible use requires evidence on relevant populations, transparency about limitations, monitoring, and appropriate human review."
+    }
+  ];
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderAssessment(target) {
+    const mount = typeof target === "string" ? document.querySelector(target) : target;
+    if (!mount) throw new Error("Assessment workspace mount element was not found.");
+
+    const root = el("div", "assessment-workspace");
+    root.appendChild(el("p", "lab-explanation",
+      "Check your understanding across the mathematics, algorithms, evaluation methods, and responsible-use principles covered in this laboratory. Each answer includes an explanation."));
+
+    const summary = el("p", "lab-result", "Answer all questions, then submit to see your score.");
+    summary.setAttribute("role", "status");
+    summary.setAttribute("aria-live", "polite");
+    root.appendChild(summary);
+
+    const form = el("form", "assessment-form");
+    const questionNodes = [];
+
+    QUESTIONS.forEach((question, index) => {
+      const fieldset = el("fieldset", "quiz-question");
+      const legend = el("legend", "");
+      legend.textContent = (index + 1) + ". " + question.question;
+      fieldset.appendChild(el("p", "eyebrow", question.topic));
+      fieldset.appendChild(legend);
+      const name = "ml-assessment-" + index;
+      const optionInputs = [];
+      question.options.forEach((optionText, optionIndex) => {
+        const label = el("label", "quiz-option");
+        const input = el("input");
+        input.type = "radio";
+        input.name = name;
+        input.value = String(optionIndex);
+        input.required = true;
+        label.append(input, el("span", "", optionText));
+        fieldset.appendChild(label);
+        optionInputs.push(input);
+      });
+      const feedback = el("p", "quiz-feedback", "");
+      feedback.hidden = true;
+      fieldset.appendChild(feedback);
+      form.appendChild(fieldset);
+      questionNodes.push({ fieldset, optionInputs, feedback });
+    });
+
+    const controls = el("div", "lab-controls");
+    const submit = el("button", "button button-primary", "Submit answers");
+    submit.type = "submit";
+    const reset = el("button", "button button-secondary", "Reset assessment");
+    reset.type = "button";
+    controls.append(submit, reset);
+    form.appendChild(controls);
+    root.appendChild(form);
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      let answered = 0;
+      let correct = 0;
+      QUESTIONS.forEach((question, index) => {
+        const selected = questionNodes[index].optionInputs.find(input => input.checked);
+        const feedback = questionNodes[index].feedback;
+        feedback.hidden = false;
+        if (!selected) {
+          feedback.textContent = "Not answered. " + question.explanation;
+          feedback.className = "quiz-feedback is-error";
+          return;
+        }
+        answered += 1;
+        const isCorrect = Number(selected.value) === question.answer;
+        if (isCorrect) correct += 1;
+        feedback.textContent = (isCorrect ? "Correct. " : "Not quite. Correct answer: " +
+          question.options[question.answer] + ". ") + question.explanation;
+        feedback.className = "quiz-feedback " + (isCorrect ? "is-correct" : "is-error");
+      });
+      const percentage = Math.round(correct / QUESTIONS.length * 100);
+      summary.textContent = "Score: " + correct + " / " + QUESTIONS.length + " (" + percentage +
+        "%). Answered: " + answered + " / " + QUESTIONS.length + ". Review the explanations below each question.";
+      submit.disabled = true;
+      questionNodes.forEach(item => item.optionInputs.forEach(input => { input.disabled = true; }));
+    });
+
+    reset.addEventListener("click", () => {
+      form.reset();
+      submit.disabled = false;
+      questionNodes.forEach(item => {
+        item.optionInputs.forEach(input => { input.disabled = false; });
+        item.feedback.hidden = true;
+        item.feedback.textContent = "";
+        item.feedback.className = "quiz-feedback";
+      });
+      summary.textContent = "Assessment reset. Answer all questions, then submit to see your score.";
+    });
+
+    mount.replaceChildren(root);
+    return { element: root, questionCount: QUESTIONS.length };
+  }
+
+  global.renderAssessment = renderAssessment;
+  global.MLAssessment = Object.freeze({
+    render: renderAssessment,
+    questions: QUESTIONS
+  });
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { renderAssessment, questions: QUESTIONS };
+  }
+})(typeof window !== "undefined" ? window : globalThis);
