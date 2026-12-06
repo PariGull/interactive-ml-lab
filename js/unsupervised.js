@@ -60,8 +60,8 @@
     if (method === "pca") return new first.PCA({ nComponents: 2, standardize: true });
     if (method === "kmeans") return new first.KMeans({ nClusters: k, maxIterations: 100, randomState: 42, init: "k-means++" });
     if (method === "mds") return new second.MDS({ nComponents: 2 });
-    if (method === "isomap") return new second.Isomap({ nNeighbors: Math.min(4, k), nComponents: 2 });
-    if (method === "lle") return new second.LocallyLinearEmbedding({ nNeighbors: Math.min(4, k), nComponents: 2, regularization: 1e-3 });
+    if (method === "isomap") return new second.Isomap({ nNeighbors: Math.max(4, k), nComponents: 2 });
+    if (method === "lle") return new second.LocallyLinearEmbedding({ nNeighbors: Math.max(4, k), nComponents: 2, regularization: 1e-3 });
     throw new Error("Select a supported unsupervised algorithm.");
   }
 
@@ -193,15 +193,8 @@
         }
         renderScatterPlot(plot, embedding, labels, METHODS[method].label);
 
-        const add = (label, value) => {
-          const item = el("div", "metric-card");
-          item.append(el("span", "metric-label", label), el("strong", "metric-value", value));
-          diagnostics.appendChild(item);
-        };
         const grid = el("div", "results-grid");
         diagnostics.appendChild(grid);
-        const originalAppend = diagnostics.appendChild.bind(diagnostics);
-        const oldAdd = add;
         // Keep metrics grouped in a grid for consistent layout.
         const metricItems = [];
         const addMetric = (label, value) => {
