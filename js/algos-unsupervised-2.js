@@ -319,12 +319,15 @@
           residual.reduce((sum, row) => sum + row[i] * row[j], 0)));
       const eigen = requireEigenSolver();
       const decomposition = eigen(M, this.tolerance, Math.max(30, 8 * shape.rows * shape.rows));
-      const nonConstant = decomposition.eigenpairs.slice(1, this.nComponents + 1);
+      // The shared eigensolver sorts descending. LLE needs the smallest
+      // eigenvectors after excluding the trivial constant eigenvector.
+      const ascending = decomposition.eigenpairs.slice().sort((a, b) => a.value - b.value);
+      const nonConstant = ascending.slice(1, this.nComponents + 1);
       if (nonConstant.length < this.nComponents) throw new Error("Not enough non-constant eigenvectors for the requested embedding.");
       this.embedding = Array.from({ length: shape.rows }, (_, i) =>
         nonConstant.map(pair => pair.vector[i]));
       this.eigenvalues = nonConstant.map(pair => Math.max(0, pair.value));
-      const positiveTotal = decomposition.eigenpairs.slice(1)
+      const positiveTotal = ascending.slice(1)
         .reduce((sum, pair) => sum + Math.max(0, pair.value), 0);
       this.explainedVarianceRatio = this.eigenvalues.map(value =>
         positiveTotal > 0 ? value / positiveTotal : 0);
