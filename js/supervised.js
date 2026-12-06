@@ -244,14 +244,13 @@
           result.appendChild(el("p", "lab-explanation", "Normalized feature importance: " + summary));
         }
         if (algorithmId === "logistic" || algorithmId === "svm") {
-          const detail = model.getParameters ? model.getParameters() : null;
-          if (detail && Array.isArray(detail.history) && detail.history.length) {
+          if (Array.isArray(model.history) && model.history.length) {
             result.appendChild(el("p", "lab-explanation",
-              "Training history recorded " + detail.history.length + " checkpoints; final recorded loss: " +
-              metric(detail.history[detail.history.length - 1].loss, 5)));
+              "Training history recorded " + model.history.length + " epochs; final recorded loss: " +
+              metric(model.history[model.history.length - 1].loss, 5)));
           }
-          if (algorithmId === "svm" && typeof model.marginWidth === "function") {
-            result.appendChild(el("p", "lab-explanation", "Learned geometric margin width: " + metric(model.marginWidth(), 4)));
+          if (algorithmId === "svm" && typeof model.getMarginWidth === "function") {
+            result.appendChild(el("p", "lab-explanation", "Learned geometric margin width: " + metric(model.getMarginWidth(), 4)));
           }
         }
       } catch (error) {
