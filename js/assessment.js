@@ -215,7 +215,7 @@
         input.type = "radio";
         input.name = name;
         input.value = String(optionIndex);
-        input.required = true;
+        // Leave optional so the submit handler can explain unanswered items.
         label.append(input, el("span", "", optionText));
         fieldset.appendChild(label);
         optionInputs.push(input);
