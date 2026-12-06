@@ -73,8 +73,19 @@
       mount.append(heading, description, faceMount);
       global.renderFaceDetectionLab(faceMount);
     });
-    initializeSection("assessment-workspace", "Knowledge assessment",
-      global.renderAssessment);
+    initializeSection("assessment-workspace", "Knowledge assessment", mount => {
+      global.renderAssessment(mount);
+      const heading = document.createElement("h3");
+      heading.textContent = "Algorithm validation checks";
+      const description = document.createElement("p");
+      description.className = "lab-explanation";
+      description.textContent = "Run deterministic smoke tests against the mathematical utilities and model implementations. Browser execution is required to see the actual test results.";
+      const validationMount = document.createElement("div");
+      validationMount.id = "validation-workspace";
+      validationMount.className = "validation-mount";
+      mount.append(heading, description, validationMount);
+      global.renderValidation(validationMount);
+    });
     initializeSection("project-workspace", "Project planner",
       global.renderProjectBuilder);
     initializeSection("about-workspace", "Course information",
