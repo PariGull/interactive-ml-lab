@@ -302,6 +302,19 @@
           sampleX.push(X[selected]);
           sampleY.push(y[selected]);
         }
+        // A bootstrap draw can miss a rare class. Ensure each tree can
+        // estimate probabilities for every forest class by replacing one
+        // draw with a sampled observation from each missing class.
+        this.classes.forEach(label => {
+          if (!sampleY.includes(label)) {
+            const candidates = y.map((value, index) => value === label ? index : -1)
+              .filter(index => index >= 0);
+            const replacement = candidates[Math.floor(random() * candidates.length)];
+            const slot = Math.floor(random() * n);
+            sampleX[slot] = X[replacement];
+            sampleY[slot] = y[replacement];
+          }
+        });
         const tree = new DecisionTreeClassifier(Object.assign({}, this.treeOptions, {
           randomState: Math.floor(random() * 0xFFFFFFFF)
         }));
@@ -327,7 +340,10 @@
         const totals = new Array(this.classes.length).fill(0);
         this.trees.forEach(tree => {
           const probabilities = tree.predictProba([row])[0];
-          probabilities.forEach((probability, index) => { totals[index] += probability; });
+          tree.classes.forEach((label, treeClassIndex) => {
+            const forestClassIndex = this.classes.indexOf(label);
+            if (forestClassIndex >= 0) totals[forestClassIndex] += probabilities[treeClassIndex];
+          });
         });
         return totals.map(value => value / this.trees.length);
       });
