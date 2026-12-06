@@ -305,15 +305,18 @@
         // A bootstrap draw can miss a rare class. Ensure each tree can
         // estimate probabilities for every forest class by replacing one
         // draw with a sampled observation from each missing class.
-        this.classes.forEach(label => {
-          if (!sampleY.includes(label)) {
-            const candidates = y.map((value, index) => value === label ? index : -1)
-              .filter(index => index >= 0);
-            const replacement = candidates[Math.floor(random() * candidates.length)];
-            const slot = Math.floor(random() * n);
-            sampleX[slot] = X[replacement];
-            sampleY[slot] = y[replacement];
-          }
+        const missingClasses = this.classes.filter(label => !sampleY.includes(label));
+        const availableSlots = Array.from({ length: n }, (_, index) => index);
+        missingClasses.forEach(label => {
+          const candidates = y.map((value, index) => value === label ? index : -1)
+            .filter(index => index >= 0);
+          const replacement = candidates[Math.floor(random() * candidates.length)];
+          // Use a distinct replacement slot for each missing class. Reusing a
+          // slot could overwrite a class inserted earlier in this loop.
+          const slotPosition = Math.floor(random() * availableSlots.length);
+          const slot = availableSlots.splice(slotPosition, 1)[0];
+          sampleX[slot] = X[replacement];
+          sampleY[slot] = y[replacement];
         });
         const tree = new DecisionTreeClassifier(Object.assign({}, this.treeOptions, {
           randomState: Math.floor(random() * 0xFFFFFFFF)
