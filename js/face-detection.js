@@ -1,15 +1,23 @@
 /* ==========================================================================
  * INTERACTIVE ML LAB — LOCAL FACE-DETECTION DEMONSTRATION
  *
- * Uses the browser's experimental FaceDetector API when implemented by the
- * current browser. No image or camera frame is uploaded to a server.
- * Detection is user-triggered; camera access is never requested on load.
+ * Uses MediaPipe Tasks Vision (loaded on demand from jsDelivr) rather than
+ * the experimental browser-native FaceDetector API. Detection runs locally
+ * in this browser. The selected image/video frames are not uploaded.
  *
- * Important: FaceDetector is not supported in every browser/version. This
- * module reports unsupported capability rather than fabricating detections.
+ * First use requires an internet connection to load the JS runtime, WASM
+ * files, and the public pretrained model. Camera permission is requested
+ * only after the user presses Start camera.
  * ========================================================================== */
 (function (global) {
   "use strict";
+
+  const VISION_MODULE_URL =
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+  const WASM_ROOT =
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+  const MODEL_URL =
+    "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -24,13 +32,11 @@
 
     const root = el("div", "face-detection-lab");
     const intro = el("p", "lab-explanation",
-      "Choose a local image or start your camera to test the browser's native face detector. Processing remains on this device. Camera permission is requested only when you press Start camera.");
+      "Detect faces in a local image or live camera preview using MediaPipe's pretrained face detector. The model runs in this browser; image pixels and camera frames are not sent to a server. The first run downloads the detector runtime and model. Camera permission is requested only when you press Start camera.");
     root.appendChild(intro);
 
-    const capability = typeof global.FaceDetector === "function";
-    const status = el("p", "lab-result", capability
-      ? "Native FaceDetector is available in this browser. Select an image or start the camera."
-      : "Native FaceDetector is not available in this browser. This demonstration will not invent face boxes or upload your image to a third-party service.");
+    const status = el("p", "lab-result",
+      "Ready. Choose an image or start the camera. An internet connection is required the first time the detector loads.");
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
     root.appendChild(status);
@@ -73,12 +79,16 @@
     results.appendChild(resultText);
     root.appendChild(results);
 
-    let detector = null;
+    let visionModulePromise = null;
+    let imageDetector = null;
+    let videoDetector = null;
     let stream = null;
     let animationFrame = null;
     let detecting = false;
     let activeObjectUrl = null;
     let mode = null;
+    let lastVideoDetection = 0;
+    let disposed = false;
 
     function setStatus(message, isError) {
       status.textContent = message;
@@ -90,7 +100,19 @@
       context.clearRect(0, 0, canvas.width, canvas.height);
     }
 
-    function drawBoxes(source, width, height, faces) {
+    function getBox(detection) {
+      const box = detection && detection.boundingBox;
+      if (!box) return null;
+      return {
+        x: box.originX,
+        y: box.originY,
+        width: box.width,
+        height: box.height
+      };
+    }
+
+    function drawDetections(source, width, height, detections) {
+      if (!width || !height) throw new Error("The media source has no readable dimensions.");
       canvas.width = width;
       canvas.height = height;
       const context = canvas.getContext("2d");
@@ -100,47 +122,86 @@
       context.strokeStyle = "#35d39a";
       context.fillStyle = "#35d39a";
       context.font = "16px system-ui, sans-serif";
-      faces.forEach((face, index) => {
-        const box = face.boundingBox;
+
+      let count = 0;
+      (detections || []).forEach((detection, index) => {
+        const box = getBox(detection);
         if (!box) return;
+        count += 1;
         context.strokeRect(box.x, box.y, box.width, box.height);
-        context.fillText("Face " + (index + 1), box.x, Math.max(18, box.y - 6));
+        const score = detection.categories && detection.categories[0]
+          ? Math.round(detection.categories[0].score * 100)
+          : null;
+        const label = score === null ? "Face " + (index + 1) : "Face " + (index + 1) + " · " + score + "%";
+        context.fillText(label, box.x, Math.max(18, box.y - 6));
       });
-      resultText.textContent = faces.length
-        ? faces.length + " face candidate(s) reported by the browser detector."
-        : "No faces were reported in this frame. This does not prove that no face is present.";
+
+      resultText.textContent = count
+        ? count + " face(s) detected. Labels show the model's detection confidence."
+        : "No faces were detected in this frame. This does not prove that no face is present.";
     }
 
-    function getDetector() {
-      if (!capability) {
-        throw new Error("FaceDetector is unsupported here. Try a browser/version that implements the native FaceDetector API.");
+    async function loadVisionModule() {
+      if (!visionModulePromise) {
+        visionModulePromise = import(VISION_MODULE_URL).catch(error => {
+          visionModulePromise = null;
+          throw new Error("Could not load the face-detection library. Check your internet connection or CDN access, then try again. " + (error.message || ""));
+        });
       }
-      if (!detector) detector = new global.FaceDetector({ fastMode: true, maxDetectedFaces: 20 });
+      return visionModulePromise;
+    }
+
+    async function getDetector(runningMode) {
+      const existing = runningMode === "IMAGE" ? imageDetector : videoDetector;
+      if (existing) return existing;
+
+      setStatus("Loading the face-detection runtime and pretrained model…", false);
+      const vision = await loadVisionModule();
+      const fileset = await vision.FilesetResolver.forVisionTasks(WASM_ROOT);
+      const detector = await vision.FaceDetector.createFromOptions(fileset, {
+        baseOptions: {
+          modelAssetPath: MODEL_URL,
+          delegate: "CPU"
+        },
+        runningMode,
+        minDetectionConfidence: 0.5
+      });
+
+      if (disposed) {
+        detector.close();
+        throw new Error("The face-detection workspace was closed.");
+      }
+      if (runningMode === "IMAGE") imageDetector = detector;
+      else videoDetector = detector;
       return detector;
     }
 
     async function detectImage(source) {
-      const activeDetector = getDetector();
-      setStatus("Analysing the selected image locally…", false);
       try {
-        const faces = await activeDetector.detect(source);
-        const width = source.naturalWidth || source.videoWidth || source.width;
-        const height = source.naturalHeight || source.videoHeight || source.height;
-        if (!width || !height) throw new Error("The selected image has no readable dimensions.");
-        drawBoxes(source, width, height, faces);
+        const activeDetector = await getDetector("IMAGE");
+        if (disposed || mode !== "image") return;
+        setStatus("Analysing the selected image locally…", false);
+        const result = activeDetector.detect(source);
+        const width = source.naturalWidth || source.width;
+        const height = source.naturalHeight || source.height;
+        drawDetections(source, width, height, result.detections);
         setStatus("Detection finished. The image remained in this browser.", false);
       } catch (error) {
-        setStatus(error.message || "The browser detector could not process this image.", true);
+        setStatus(error.message || "The detector could not process this image.", true);
       }
     }
 
-    async function cameraLoop() {
-      if (!stream || mode !== "camera") return;
-      if (!detecting && video.readyState >= 2) {
+    async function cameraLoop(timestamp) {
+      if (!stream || mode !== "camera" || disposed) return;
+      // Limit inference frequency to reduce CPU usage while keeping the preview smooth.
+      if (!detecting && video.readyState >= 2 && timestamp - lastVideoDetection >= 120) {
         detecting = true;
+        lastVideoDetection = timestamp;
         try {
-          const faces = await getDetector().detect(video);
-          drawBoxes(video, video.videoWidth, video.videoHeight, faces);
+          const activeDetector = await getDetector("VIDEO");
+          if (!stream || mode !== "camera" || disposed) return;
+          const result = activeDetector.detectForVideo(video, timestamp);
+          drawDetections(video, video.videoWidth, video.videoHeight, result.detections);
         } catch (error) {
           setStatus(error.message || "Camera-frame detection failed.", true);
           stopCamera();
@@ -149,7 +210,9 @@
           detecting = false;
         }
       }
-      if (stream && mode === "camera") animationFrame = global.requestAnimationFrame(cameraLoop);
+      if (stream && mode === "camera" && !disposed) {
+        animationFrame = global.requestAnimationFrame(cameraLoop);
+      }
     }
 
     function stopCamera() {
@@ -174,35 +237,29 @@
         return;
       }
       stopCamera();
+      mode = "image";
       if (activeObjectUrl) global.URL.revokeObjectURL(activeObjectUrl);
       activeObjectUrl = global.URL.createObjectURL(file);
       image.onload = () => {
         image.hidden = false;
         video.hidden = true;
         empty.hidden = true;
-        mode = "image";
         detectImage(image);
       };
       image.onerror = () => setStatus("The selected image could not be opened.", true);
       image.src = activeObjectUrl;
-      if (!capability) {
-        empty.hidden = true;
-        image.hidden = false;
-        setStatus("Image loaded locally, but this browser does not provide FaceDetector. No face result can be computed here.", true);
-      }
     });
 
     startButton.addEventListener("click", async () => {
-      if (!capability) {
-        setStatus("Camera detection is unavailable because this browser does not implement FaceDetector.", true);
-        return;
-      }
       if (!global.navigator.mediaDevices || !global.navigator.mediaDevices.getUserMedia) {
-        setStatus("Camera access requires a supported browser and a secure context (HTTPS or localhost).", true);
+        setStatus("Camera access requires HTTPS or localhost and a browser that supports getUserMedia.", true);
         return;
       }
+      stopCamera();
       try {
-        getDetector();
+        // Load the detector before opening the camera so failures do not leave it running.
+        const activeDetector = await getDetector("VIDEO");
+        if (disposed) return;
         stream = await global.navigator.mediaDevices.getUserMedia({
           video: { facingMode: "user" },
           audio: false
@@ -215,6 +272,7 @@
         await video.play();
         startButton.disabled = true;
         stopButton.disabled = false;
+        lastVideoDetection = 0;
         setStatus("Camera is active. Frames are analysed locally; press Stop camera to end access.", false);
         animationFrame = global.requestAnimationFrame(cameraLoop);
       } catch (error) {
@@ -229,14 +287,18 @@
       resultText.textContent = "Camera session ended.";
     });
 
-    // Release camera and temporary object URLs when the workspace is removed.
     root.dispose = function () {
+      disposed = true;
       stopCamera();
       if (activeObjectUrl) global.URL.revokeObjectURL(activeObjectUrl);
+      if (imageDetector) imageDetector.close();
+      if (videoDetector) videoDetector.close();
+      imageDetector = null;
+      videoDetector = null;
     };
 
     mount.replaceChildren(root);
-    return { element: root, supported: capability, dispose: root.dispose };
+    return { element: root, supported: true, dispose: root.dispose };
   }
 
   global.renderFaceDetectionLab = renderFaceDetectionLab;
