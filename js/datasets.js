@@ -130,28 +130,6 @@
       }
     },
 
-    iris: {
-      id: "iris",
-      name: "Iris flower measurements",
-      kind: PUBLIC,
-      task: "classification",
-      description: "A well-known multivariate classification dataset with measurements of iris flowers. This entry documents the source; rows are not bundled or fetched automatically.",
-      features: [
-        { name: "sepalLength", label: "Sepal length", type: "numeric", unit: "cm" },
-        { name: "sepalWidth", label: "Sepal width", type: "numeric", unit: "cm" },
-        { name: "petalLength", label: "Petal length", type: "numeric", unit: "cm" },
-        { name: "petalWidth", label: "Petal width", type: "numeric", unit: "cm" }
-      ],
-      target: { name: "species", label: "Species", type: "categorical" },
-      rows: null,
-      provenance: {
-        source: "UCI Machine Learning Repository — Iris",
-        url: "https://archive.ics.uci.edu/dataset/53/iris",
-        licence: "See the dataset page for current terms and citation guidance.",
-        note: "Import a local CSV file or paste observations before using this dataset in a lab."
-      }
-    },
-
     wine: {
       id: "wine",
       name: "Wine recognition",
