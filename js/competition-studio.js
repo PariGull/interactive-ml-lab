@@ -236,8 +236,9 @@
         const names=classification.features.map(f=>f.name);
         const X=classification.rows.map(r=>names.map(n=>Number(r[n])));
         const y=classification.rows.map(r=>r[classification.target.name]);
-        const cut=Math.max(2,Math.floor(X.length*.75));
-        const Xtr=X.slice(0,cut),ytr=y.slice(0,cut),Xte=X.slice(cut),yte=y.slice(cut);
+        const trainIdx=[0,2,3,5,6,8,9,11], testIdx=[1,4,7,10];
+        const Xtr=trainIdx.map(i=>X[i]),ytr=trainIdx.map(i=>y[i]);
+        const Xte=testIdx.map(i=>X[i]),yte=testIdx.map(i=>y[i]);
         const algos=[
           ["KNN",()=>new global.MLSupervisedPart1.KNearestNeighbors({k:3})],
           ["Naive Bayes",()=>new global.MLSupervisedPart1.GaussianNaiveBayes()],
@@ -295,12 +296,38 @@
     });
   }
 
+  function buildRubric(root) {
+    const card=section("Instructor-guided assessment rubric","The website is organized to demonstrate these twelve areas of learning, implementation, validation, and communication.");
+    const rows=[
+      ["Course content and conceptual understanding",10],
+      ["Mathematical foundations",15],
+      ["Data understanding and preprocessing",10],
+      ["ML implementation",10],
+      ["Interactive ML laboratories",10],
+      ["Visualization and animation",10],
+      ["Model evaluation and scientific validation",10],
+      ["What-if analysis and model comparison",5],
+      ["Real-world applications and decision support",5],
+      ["Website design and user experience",5],
+      ["Originality and innovation",5],
+      ["Documentation, presentation and viva",5]
+    ];
+    const table=$("table","data-table"),head=$("thead"),hr=$("tr");
+    ["Assessment area","Marks"].forEach(v=>hr.appendChild($("th","",v)));
+    head.appendChild(hr);table.appendChild(head);
+    const body=$("tbody");
+    rows.forEach(([name,marks])=>{const tr=$("tr");tr.append($("td","",name),$("td","",String(marks)));body.appendChild(tr);});
+    const total=$("tr");total.append($("th","","Total"),$("th","","100"));body.appendChild(total);
+    table.appendChild(body);card.append(table);root.append(card);
+  }
+
   function renderCompetitionStudio(target) {
     const mount=typeof target==="string"?document.querySelector(target):target;
     if(!mount)throw new Error("Competition studio mount was not found.");
     const root=$("div","competition-studio");
     const intro=$("p","lab-explanation","The views below are live teaching tools. The 3D point clouds are illustrative coordinates, while model comparisons and digital artifacts run actual local calculations. Drag 3D plots to rotate and use the mouse wheel to zoom.");
     root.append(intro);
+    buildRubric(root);
     const gallery=section("Five interactive 3D visualizations","Each plot supports rotation and zoom. Axes and surfaces represent the mathematical geometry of the selected method.");
     build3DGallery(gallery);root.append(gallery);
     const animations=section("Ten step-by-step algorithm animations","Use Play, Pause, Step, and Reset to inspect the stages. Animations are educational visual explanations, not recordings of a model training run.");
