@@ -130,15 +130,15 @@
     },
     {
       topic: "Unsupervised learning",
-      question: "What is the key geometric idea behind Isomap?",
+      question: "What is the role of weak learners in Gradient Boosting?",
       options: [
-        "Replace all distances with class probabilities",
-        "Approximate manifold geodesic distances using shortest paths in a neighborhood graph",
-        "Use only the largest feature value",
-        "Fit a separate linear regression to each class"
+        "They replace the original target values",
+        "They are added sequentially to reduce the current model loss",
+        "They calculate Euclidean distance only",
+        "They remove the need for validation"
       ],
       answer: 1,
-      explanation: "Isomap connects nearby observations, estimates shortest-path distances on that graph, then embeds the resulting geodesic distances."
+      explanation: "Gradient Boosting adds learners stage by stage; each new learner approximates the negative gradient of the loss, often the residual for squared-error regression."
     },
     {
       topic: "Model evaluation",
