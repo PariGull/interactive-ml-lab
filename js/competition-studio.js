@@ -114,7 +114,7 @@
     if(index===2)line(x=>.18+.62*x*p,"#facc15",3);
     if(index===3)line(x=>1/(1+Math.exp(-((x-.5)*value*2))),"#facc15",3);
     if(index===4){line(x=>.75-.7*x,"#facc15",2);line(x=>.82-.7*x,"#a78bfa",1,[6,4]);line(x=>.68-.7*x,"#a78bfa",1,[6,4]);}
-    if(index===5){const threshold=.2+p*.6;line(x=>(x<threshold?.72:.28),"#facc15",3);}
+    if(index===5){const threshold=.2+p*.6;line(x => (x < threshold ? 0.72 : 0.28),"#facc15",3);}
     if(index===6){for(let t=0;t<5;t++)line(x=>.2+.55*x+(t-2)*.025*Math.sin(x*8),colors[t%3],1.5);line(x=>.2+.55*x,"#fff",2);}
     if(index===7)line(x=>.18+.6*x-(.18*(1-p))*Math.sin(x*3*Math.PI),"#facc15",3);
     if(index===8){line(x=>.1+.82*x,"#facc15",3);line(x=>.18+.82*x,"#a78bfa",1,[5,4]);}
