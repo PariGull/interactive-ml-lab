@@ -328,6 +328,8 @@
     const intro=$("p","lab-explanation","The views below are live teaching tools. The 3D point clouds are illustrative coordinates, while model comparisons and digital artifacts run actual local calculations. Drag 3D plots to rotate and use the mouse wheel to zoom.");
     root.append(intro);
     buildRubric(root);
+    const twoD=section("Ten interactive 2D visualizations","Each plot includes a parameter control and redraws when the input changes.");
+    build2DGallery(twoD);root.append(twoD);
     const gallery=section("Five interactive 3D visualizations","Each plot supports rotation and zoom. Axes and surfaces represent the mathematical geometry of the selected method.");
     build3DGallery(gallery);root.append(gallery);
     const animations=section("Ten step-by-step algorithm animations","Use Play, Pause, Step, and Reset to inspect the stages. Animations are educational visual explanations, not recordings of a model training run.");
@@ -339,7 +341,7 @@
     const artifacts=section("Five functional digital artifacts","Small browser tools that accept user inputs and calculate an output using or illustrating one of the selected algorithms.");
     buildArtifacts(artifacts);root.append(artifacts);
     mount.replaceChildren(root);
-    return {element:root,visualizations3D:5,animations:ANIMATIONS.length,whatIfScenarios:WHAT_IFS.length,artifacts:5};
+    return {element:root,visualizations2D:10,visualizations3D:5,animations:ANIMATIONS.length,whatIfScenarios:WHAT_IFS.length,artifacts:5};
   }
 
   global.renderCompetitionStudio=renderCompetitionStudio;
