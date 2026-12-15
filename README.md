@@ -27,7 +27,7 @@ This website focuses only on these ten algorithms:
 
 - Mathematical foundations: vectors, matrices, dot products, distances, probability, feature scaling, loss functions, and optimization.
 - Interactive supervised and unsupervised workspaces with model fitting and hold-out evaluation.
-- Five rotatable and zoomable 3D learning views.
+- Ten interactive 2D visualizations and five rotatable and zoomable 3D learning views.
 - Ten algorithm animations with Play, Pause, Step, and Reset controls.
 - Ten adjustable what-if experiments.
 - Three computed model-comparison experiments: classification, regression, and clustering.
