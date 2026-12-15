@@ -9,15 +9,6 @@
 
   const STUDENT = Object.freeze({
     name: "Pari Gull",
-    rollNumber: "BSM-23-15",
-    degree: "BS Mathematics",
-    academicPeriod: "2023–2027",
-    semester: "VII",
-    session: "Morning",
-    university: "Bahauddin Zakariya University, Multan",
-    courseCode: "MATH 461",
-    courseTitle: "Fundamentals of Machine Learning",
-    instructor: "Prof. Dr. Imran Javaid",
     github: "https://github.com/Parigull",
     linkedin: "https://linkedin.com/in/pari-gull-1b84642b8"
   });
@@ -70,20 +61,9 @@
       "This interactive laboratory connects the mathematical foundations of machine learning to executable algorithms, experiments, and digital artifacts. It is designed as a course learning resource: inspect the equations, change the inputs, compare outputs, and question the assumptions."));
 
     const profile = el("section", "lab-card profile-card");
-    profile.append(el("p", "eyebrow", "STUDENT PROJECT"),
+    profile.append(el("p", "eyebrow", "CREATED BY"),
       el("h3", "", STUDENT.name),
-      el("p", "lab-explanation", STUDENT.degree + " · " + STUDENT.academicPeriod + " · Semester " + STUDENT.semester + " · " + STUDENT.session));
-    const details = [
-      ["Roll number", STUDENT.rollNumber],
-      ["University", STUDENT.university],
-      ["Course", STUDENT.courseCode + " — " + STUDENT.courseTitle],
-      ["Instructor", STUDENT.instructor]
-    ];
-    const list = el("dl", "profile-details");
-    details.forEach(([label, value]) => {
-      list.append(el("dt", "", label), el("dd", "", value));
-    });
-    profile.appendChild(list);
+      el("p", "lab-explanation", "A practical learning project for exploring machine learning through interactive experiments."));
 
     const links = el("div", "profile-links");
     const github = el("a", "text-link", "GitHub profile");
@@ -98,7 +78,7 @@
     profile.appendChild(links);
     root.appendChild(profile);
 
-    root.appendChild(el("h3", "", "Course learning outcomes"));
+    root.appendChild(el("h3", "", "Learning outcomes"));
     const outcomes = el("ol", "learning-outcomes");
     LEARNING_OUTCOMES.forEach(outcome => outcomes.appendChild(el("li", "", outcome)));
     root.appendChild(outcomes);
