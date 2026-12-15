@@ -43,7 +43,7 @@
     const ctx = canvas.getContext("2d");
     const w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#0b1424"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h);
     const points = seededPoints(type);
     const ca = Math.cos(state.a), sa = Math.sin(state.a);
     const cb = Math.cos(state.b), sb = Math.sin(state.b);
@@ -61,7 +61,7 @@
     [[1.8,0,0,"X"],[0,1.8,0,"Y"],[0,0,1.8,"Z"]].forEach(axis => {
       const end = project({x:axis[0],y:axis[1],z:axis[2]});
       ctx.beginPath(); ctx.moveTo(origin.x,origin.y); ctx.lineTo(end.x,end.y); ctx.stroke();
-      ctx.fillStyle="#cbd5e1"; ctx.font="12px sans-serif"; ctx.fillText(axis[3],end.x+5,end.y-4);
+      ctx.fillStyle="#52647b"; ctx.font="12px sans-serif"; ctx.fillText(axis[3],end.x+5,end.y-4);
     });
     if (type === "regression") {
       ctx.strokeStyle = "rgba(56,189,248,.75)"; ctx.lineWidth = 1.4;
@@ -92,14 +92,14 @@
     if(type==="kmeans"){
       [[-1.5,-.8,-.4],[1.2,.9,.5],[.1,1.7,-1]].forEach(c=>{
         const p=project({x:c[0],y:c[1],z:c[2]});
-        ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-8,p.y);ctx.lineTo(p.x+8,p.y);ctx.moveTo(p.x,p.y-8);ctx.lineTo(p.x,p.y+8);ctx.stroke();
+        ctx.strokeStyle="#334155";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-8,p.y);ctx.lineTo(p.x+8,p.y);ctx.moveTo(p.x,p.y-8);ctx.lineTo(p.x,p.y+8);ctx.stroke();
       });
     }
   }
 
   function draw2D(canvas,index,value) {
     const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
-    ctx.clearRect(0,0,w,h);ctx.fillStyle="#0b1424";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(0,0,w,h);ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
     const L=42,R=18,T=18,B=32,pw=w-L-R,ph=h-T-B;
     ctx.strokeStyle="rgba(148,163,184,.35)";ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
@@ -115,7 +115,7 @@
     if(index===3)line(x=>1/(1+Math.exp(-((x-.5)*value*2))),"#facc15",3);
     if(index===4){line(x=>.75-.7*x,"#facc15",2);line(x=>.82-.7*x,"#a78bfa",1,[6,4]);line(x=>.68-.7*x,"#a78bfa",1,[6,4]);}
     if(index===5){const threshold=.2+p*.6;line(x => (x < threshold ? 0.72 : 0.28),"#facc15",3);}
-    if(index===6){for(let t=0;t<5;t++)line(x=>.2+.55*x+(t-2)*.025*Math.sin(x*8),colors[t%3],1.5);line(x=>.2+.55*x,"#fff",2);}
+    if(index===6){for(let t=0;t<5;t++)line(x=>.2+.55*x+(t-2)*.025*Math.sin(x*8),colors[t%3],1.5);line(x=>.2+.55*x,"#334155",2);}
     if(index===7)line(x=>.18+.6*x-(.18*(1-p))*Math.sin(x*3*Math.PI),"#facc15",3);
     if(index===8){line(x=>.1+.82*x,"#facc15",3);line(x=>.18+.82*x,"#a78bfa",1,[5,4]);}
     if(index===9){[[.25,.3],[.72,.68],[.5,.8]].slice(0,Math.max(2,Math.min(3,Math.round(value/3)))).forEach((c,i)=>{ctx.strokeStyle=colors[i];ctx.lineWidth=3;ctx.beginPath();ctx.arc(X(c[0]),Y(c[1]),9,0,Math.PI*2);ctx.moveTo(X(c[0])-13,Y(c[1]));ctx.lineTo(X(c[0])+13,Y(c[1]));ctx.moveTo(X(c[0]),Y(c[1])-13);ctx.lineTo(X(c[0]),Y(c[1])+13);ctx.stroke();});}
@@ -203,7 +203,7 @@
         ctx.strokeStyle="#facc15";ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(40+progress*25,190-progress*105);ctx.lineTo(560-progress*25,45+progress*105);ctx.stroke();ctx.setLineDash([]);
       } else if(index===5){
         ctx.strokeStyle="#a78bfa";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(320,25);ctx.lineTo(320,80);ctx.lineTo(175,80);ctx.moveTo(320,80);ctx.lineTo(465,80);ctx.stroke();
-        ctx.fillStyle="#e2e8f0";ctx.font="13px sans-serif";ctx.fillText("feature ≤ threshold?",240,20);
+        ctx.fillStyle="#334155";ctx.font="13px sans-serif";ctx.fillText("feature ≤ threshold?",240,20);
       } else if(index===6){
         for(let t=0;t<Math.min(5,Math.floor(progress*6)+1);t++){ctx.strokeStyle="#a78bfa";ctx.strokeRect(90+t*90,75,55,90);}
       } else {
@@ -223,7 +223,7 @@
         for(let i=0;i<7;i++){const x=70+i*68;const y=220-(20+i*17)*progress;ctx.fillStyle="#f59e0b";ctx.fillRect(x,y,13,220-y);}
       }
     }
-    ctx.fillStyle="#cbd5e1";ctx.font="13px sans-serif";ctx.fillText("Step "+(step+1)+" of 7",w-105,h-10);
+    ctx.fillStyle="#52647b";ctx.font="13px sans-serif";ctx.fillText("Step "+(step+1)+" of 7",w-105,h-10);
   }
 
   function buildAnimationLab(root) {
