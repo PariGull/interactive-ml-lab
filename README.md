@@ -33,7 +33,7 @@ This website focuses only on these ten algorithms:
 - Three computed model-comparison experiments: classification, regression, and clustering.
 - Five functional browser tools: study-score estimator, Naive Bayes probability checker, customer segment finder, Logistic Regression threshold explorer, and crop-yield teaching estimator.
 - Three public dataset references, ten Python/scikit-learn examples, and at least thirty assessment questions.
-- End-to-end project planner, data provenance notes, model evaluation tools, and browser-based validation suite.
+- A complete Iris classification project with stratified held-out evaluation, plus an editable end-to-end project planner, data provenance notes, model evaluation tools, and browser-based validation suite.
 
 The 3D point clouds and algorithm animations are educational illustrations. The model-comparison workbench and digital artifacts perform local calculations. Bundled datasets are synthetic unless explicitly identified as public dataset references.
 
@@ -96,13 +96,13 @@ The Gradient Boosting browser implementation is a transparent teaching regressor
 
 ## Dataset provenance
 
-Three public dataset references are included:
+Three documented public datasets are included:
 
 - [Iris](https://archive.ics.uci.edu/dataset/53/iris)
 - [Wine Recognition](https://archive.ics.uci.edu/dataset/109/wine)
 - [Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic)
 
-These entries link to their original sources. The website does not silently download or bundle their observations. Python examples use scikit-learn dataset loaders. Check source licences and citation requirements before reuse.
+Iris is bundled locally for the end-to-end project and links to its original source. Wine Recognition and Breast Cancer Wisconsin are documented source references; Python examples use scikit-learn loaders. Check source licences and citation requirements before reuse.
 
 Three bundled teaching datasets (study-hours regression, two-class classification, and customer segmentation) are synthetic and are explicitly labelled as such. They do not represent real students or customers.
 
