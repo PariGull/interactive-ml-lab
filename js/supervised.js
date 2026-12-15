@@ -151,7 +151,8 @@
     const datasetLabel = el("label", "form-field");
     datasetLabel.appendChild(el("span", "field-label", "Dataset"));
     const datasetSelect = el("select", "text-input");
-    datasetSelect.appendChild(option("binaryClassification", "Two-class geometric example (classification)"));
+    datasetSelect.appendChild(option("binaryClassification", "Two-class geometric example (synthetic classification)"));
+    datasetSelect.appendChild(option("iris", "Iris flower measurements (public real dataset, 3 classes)"));
     datasetSelect.appendChild(option("linearRegression", "Study hours and assessment score (regression)"));
     datasetLabel.appendChild(datasetSelect);
 
@@ -178,8 +179,8 @@
       const info = ALGORITHMS[algorithmSelect.value];
       formula.textContent = info.formula;
       explanation.textContent = info.explanation;
-      if (info.task === "regression") datasetSelect.value = "linearRegression";
-      else datasetSelect.value = "binaryClassification";
+      if (info.task === "regression" && datasetSelect.value !== "linearRegression") datasetSelect.value = "linearRegression";
+      if (info.task === "classification" && datasetSelect.value === "linearRegression") datasetSelect.value = "binaryClassification";
     }
 
     function run() {
@@ -274,7 +275,11 @@
     algorithmSelect.addEventListener("change", updateDescription);
     datasetSelect.addEventListener("change", function () {
       const selected = global.MLDatasets.getDataset(datasetSelect.value);
-      algorithmSelect.value = selected.task === "regression" ? "linear" : "logistic";
+      algorithmSelect.value = selected.task === "regression" ? "linear" : (selected.id === "iris" ? "knn" : "logistic");
+      Array.from(algorithmSelect.options).forEach(item => {
+        const info = ALGORITHMS[item.value];
+        item.disabled = info.task !== selected.task || (selected.id === "iris" && (item.value === "logistic" || item.value === "svm"));
+      });
       updateDescription();
     });
     runButton.addEventListener("click", run);
