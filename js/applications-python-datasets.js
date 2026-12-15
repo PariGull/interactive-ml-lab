@@ -259,13 +259,13 @@ print(classification_report(y_test, model.predict(X_test)))`
     linearRegression: {
       title: "Python · Linear Regression",
       note: "Evaluate regression with MAE and RMSE on held-out observations.",
-      code: `from sklearn.datasets import fetch_california_housing
+      code: `from sklearn.datasets import load_diabetes
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 import numpy as np
 
-data = fetch_california_housing()
+data = load_diabetes()
 X_train, X_test, y_train, y_test = train_test_split(
     data.data, data.target, test_size=0.2, random_state=42
 )
