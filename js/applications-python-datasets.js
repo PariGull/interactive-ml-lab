@@ -14,7 +14,7 @@
       domain: "Retail and banking",
       problem: "A service team needs to understand groups of customers with different spending and engagement patterns.",
       data: "Purchase totals, visit frequency, product mix, recency, and customer tenure. Remove direct identifiers and document lawful data use.",
-      methods: "K-Means; PCA for visualization; hierarchical clustering for alternative group structures.",
+      methods: "K-Means for customer groups; PCA for two-dimensional exploration.",
       artifact: "Interactive segment explorer with cluster profiles and recommended service experiments.",
       measure: "Silhouette score, cluster stability, segment coverage, and change in campaign response or retention after a controlled evaluation.",
       caution: "Clusters are descriptive, not natural customer identities. Validate stability and avoid discriminatory targeting."
@@ -34,7 +34,7 @@
       domain: "Manufacturing and transport",
       problem: "Maintenance teams want early warning of equipment conditions associated with failure or unplanned downtime.",
       data: "Sensor readings, operating hours, temperature, vibration, service logs, and time-to-failure labels.",
-      methods: "Classification for failure alerts; regression for remaining useful life; anomaly detection for unusual operating states.",
+      methods: "Logistic Regression, Random Forest, or Gradient Boosting for failure-risk estimation; Linear Regression for continuous maintenance targets.",
       artifact: "Equipment health dashboard with alert history, model confidence, and maintenance-priority queue.",
       measure: "Recall at an acceptable false-alarm rate, lead time, downtime avoided, and maintenance cost per operating hour.",
       caution: "Respect temporal ordering, use time-based validation, and monitor sensor drift and changing operating conditions."
@@ -54,7 +54,7 @@
       domain: "Healthcare research",
       problem: "Researchers may study whether image-derived features are associated with a labelled research outcome.",
       data: "De-identified, consented images with documented acquisition conditions and independently verified labels.",
-      methods: "Classification models; PCA for exploratory feature reduction; carefully validated image models.",
+      methods: "SVM, Logistic Regression, or Random Forest on documented image-derived numeric features; PCA for exploratory feature reduction.",
       artifact: "Research-only analysis dashboard with dataset provenance, model metrics, and subgroup performance.",
       measure: "Sensitivity, specificity, ROC-AUC, calibration, external validation, and confidence intervals.",
       caution: "Research demonstration only, not a diagnostic product. Requires clinical governance, privacy controls, representative data, and prospective validation."
@@ -64,7 +64,7 @@
       domain: "Education",
       problem: "An institution wants to identify patterns associated with course difficulty and evaluate whether support resources are reaching students.",
       data: "Aggregated attendance, assessment progress, course engagement, and historical outcomes with strict access controls.",
-      methods: "Logistic Regression; Decision Tree; clustering for exploratory cohort analysis.",
+      methods: "Logistic Regression and Decision Tree for supervised support-risk estimation; K-Means for exploratory cohort analysis.",
       artifact: "Course-level early-support dashboard showing aggregate trends and transparent model limitations.",
       measure: "Recall of students who later request support, intervention uptake, course completion, and subgroup error analysis.",
       caution: "Do not label students as fixed-risk identities. Predictions must trigger supportive review, never automatic punishment."
