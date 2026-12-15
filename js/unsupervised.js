@@ -11,28 +11,13 @@
   const METHODS = {
     pca: {
       label: "Principal Component Analysis (PCA)",
-      formula: "X_centered → covariance matrix → eigenvectors with largest eigenvalues",
-      explanation: "PCA is a linear projection that retains directions of greatest variance. Standardization is useful when features use different scales."
+      formula: "X_centered → covariance matrix → leading eigenvectors",
+      explanation: "PCA finds orthogonal directions of maximum variance and projects observations onto the leading components. Standardization is important when features use different units."
     },
     kmeans: {
       label: "K-Means clustering",
       formula: "min Σₖ Σₓ∈Cₖ ||x − μₖ||²",
-      explanation: "K-Means partitions observations into k clusters by alternating nearest-centroid assignment and centroid recomputation."
-    },
-    mds: {
-      label: "Classical Multidimensional Scaling (MDS)",
-      formula: "B = −½ J D² J; coordinates = V√Λ",
-      explanation: "Classical MDS converts pairwise distances into a centered Gram matrix and projects observations into a low-dimensional Euclidean space."
-    },
-    isomap: {
-      label: "Isomap",
-      formula: "Local neighbor graph → shortest-path geodesic distances → MDS",
-      explanation: "Isomap approximates distances along a nonlinear data manifold using shortest paths through a neighborhood graph."
-    },
-    lle: {
-      label: "Locally Linear Embedding (LLE)",
-      formula: "min Σᵢ ||xᵢ − Σⱼ wᵢⱼxⱼ||²; then preserve W in low dimensions",
-      explanation: "LLE reconstructs each observation from nearby points, then finds an embedding that preserves those local reconstruction weights."
+      explanation: "K-Means alternates nearest-centroid assignment and centroid recomputation to minimize within-cluster sum of squared distances."
     }
   };
 
@@ -67,13 +52,9 @@
 
   function buildModel(method, k) {
     const first = global.MLUnsupervisedPart1;
-    const second = global.MLUnsupervisedPart2;
-    if (!first || !second) throw new Error("Load both unsupervised algorithm files before this workspace.");
+    if (!first) throw new Error("Load js/algos-unsupervised-1.js before this workspace.");
     if (method === "pca") return new first.PCA({ nComponents: 2, standardize: true });
     if (method === "kmeans") return new first.KMeans({ nClusters: k, maxIterations: 100, randomState: 42, init: "k-means++" });
-    if (method === "mds") return new second.MDS({ nComponents: 2 });
-    if (method === "isomap") return new second.Isomap({ nNeighbors: Math.max(4, k), nComponents: 2 });
-    if (method === "lle") return new second.LocallyLinearEmbedding({ nNeighbors: Math.max(4, k), nComponents: 2, regularization: 1e-3 });
     throw new Error("Select a supported unsupervised algorithm.");
   }
 
@@ -180,9 +161,8 @@
       const info = METHODS[methodSelect.value];
       formula.textContent = info.formula;
       explanation.textContent = info.explanation;
-      clusterLabel.hidden = methodSelect.value === "pca" || methodSelect.value === "mds";
-      clusterLabel.querySelector(".field-label").textContent =
-        methodSelect.value === "kmeans" ? "Number of clusters (k)" : "Neighborhood size (k)";
+      clusterLabel.hidden = methodSelect.value === "pca";
+      clusterLabel.querySelector(".field-label").textContent = "Number of clusters (k)";
     }
 
     function run() {
@@ -206,9 +186,6 @@
         } else if (method === "pca") {
           // The PCA estimator standardizes internally when configured above.
           embedding = model.fitTransform(X);
-        } else {
-          // MDS, Isomap, and LLE use Euclidean neighborhoods/distances.
-          embedding = model.fitTransform(XScaled);
         }
         renderScatterPlot(plot, embedding, labels, METHODS[method].label);
 
@@ -237,22 +214,7 @@
           const counts = Array.from({ length: k }, (_, cluster) =>
             labels.filter(value => value === cluster).length);
           addMetric("Cluster sizes", counts.join(" / "));
-        } else if (method === "mds") {
-          const params = model.getParameters();
-          addMetric("Normalized stress", fmt(params.stress, 4));
-          addMetric("Positive dimensions", String(params.eigenvalues.length));
-          addMetric("Eigen solver", params.converged ? "Converged" : "Iteration limit");
-        } else if (method === "isomap") {
-          const params = model.getParameters();
-          addMetric("Neighborhood size", String(params.nNeighbors));
-          addMetric("Geodesic stress", fmt(params.stress, 4));
-          addMetric("Eigen solver", params.converged ? "Converged" : "Iteration limit");
-        } else if (method === "lle") {
-          const params = model.getParameters();
-          addMetric("Neighborhood size", String(params.nNeighbors));
-          addMetric("Reconstruction regularization", fmt(params.regularization, 5));
-          addMetric("Eigen solver", params.converged ? "Converged" : "Iteration limit");
-        }
+
         grid.replaceChildren(...metricItems);
 
         const table = el("table", "data-table");
@@ -273,7 +235,7 @@
         table.appendChild(body);
         diagnostics.appendChild(table);
         diagnostics.appendChild(el("p", "lab-explanation",
-          "The plot is a two-dimensional representation. PCA standardizes internally; K-Means, MDS, Isomap, and LLE use z-score standardized input because the dataset features have different scales. For K-Means, the displayed points remain on the original feature axes while colors show assignments learned from standardized features."));
+          "The plot is a two-dimensional representation. PCA standardizes internally. K-Means uses z-score standardized features because the input variables have different scales; the displayed points remain on the original feature axes while colours show the learned assignments."));
       } catch (error) {
         diagnostics.appendChild(el("p", "error-message", error && error.message ? error.message : String(error)));
       }
