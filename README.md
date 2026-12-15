@@ -1,12 +1,8 @@
-# Interactive ML Lab — MATH 461
+# Machine Learning Unlocked
 
-**Theme:** From Mathematical Knowledge to Interactive Digital Artifacts  
-**Course:** MATH 461 — Fundamentals of Machine Learning  
-**Student:** Pari Gull · BSM-23-15 · BS Mathematics, Semester VII (Morning)  
-**Institution:** Bahauddin Zakariya University, Multan  
-**Instructor:** Prof. Dr. Imran Javaid
+**Explore · Experiment · Understand**
 
-A browser-based learning platform for the MATH 461 website competition. It connects mathematical foundations to working algorithm implementations, guided experiments, model evaluation, and practical digital artifacts.
+A browser-based machine-learning playground with interactive algorithms, mathematical explanations, animated demonstrations, simulations, model evaluation, and practical digital tools.
 
 ## Selected algorithm scope
 
