@@ -214,6 +214,7 @@
           const counts = Array.from({ length: k }, (_, cluster) =>
             labels.filter(value => value === cluster).length);
           addMetric("Cluster sizes", counts.join(" / "));
+        }
 
         grid.replaceChildren(...metricItems);
 
