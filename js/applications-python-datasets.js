@@ -75,9 +75,9 @@
     {
       id: "iris",
       title: "Iris flower measurements",
-      kind: "Public dataset reference",
+      kind: "Bundled public dataset",
       task: "Multiclass classification",
-      details: "Four numeric flower measurements and a species label. A classic small dataset for classification, scaling, and visualization.",
+      details: "150 real flower observations, four numeric measurements, and three species labels. Bundled for the interactive end-to-end classification project; source and attribution are provided.",
       source: "UCI Machine Learning Repository",
       url: "https://archive.ics.uci.edu/dataset/53/iris",
       sklearn: "sklearn.datasets.load_iris"
