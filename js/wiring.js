@@ -60,19 +60,9 @@
       global.renderLabs);
     initializeSection("applications-workspace", "Applications and datasets",
       global.renderApplications);
-    initializeSection("artifacts-workspace", "Digital artifacts", mount => {
-      global.renderArtifacts(mount);
-      const heading = document.createElement("h3");
-      heading.textContent = "Local face-detection demonstration";
-      const description = document.createElement("p");
-      description.className = "lab-explanation";
-      description.textContent = "Try browser-native face localization on a local image or camera stream. Camera access is user-initiated and browser support varies.";
-      const faceMount = document.createElement("div");
-      faceMount.id = "face-detection-mount";
-      faceMount.className = "face-detection-mount";
-      mount.append(heading, description, faceMount);
-      global.renderFaceDetectionLab(faceMount);
-    });
+    initializeSection("competition-studio-workspace", "Competition studio",
+      global.renderCompetitionStudio);
+    initializeSection("artifacts-workspace", "Digital artifacts", global.renderArtifacts);
     initializeSection("assessment-workspace", "Knowledge assessment", mount => {
       global.renderAssessment(mount);
       const heading = document.createElement("h3");
