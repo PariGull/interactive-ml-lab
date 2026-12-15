@@ -97,6 +97,55 @@
     }
   }
 
+  function draw2D(canvas,index,value) {
+    const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle="#0b1424";ctx.fillRect(0,0,w,h);
+    const L=42,R=18,T=18,B=32,pw=w-L-R,ph=h-T-B;
+    ctx.strokeStyle="rgba(148,163,184,.35)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+    const X=x=>L+x*pw,Y=y=>T+(1-y)*ph;
+    const colors=["#38bdf8","#f59e0b","#a78bfa"];
+    const points=Array.from({length:24},(_,i)=>({x:.12+(i%6)*.145+Math.sin(i*2)*.025,y:.18+Math.floor(i/6)*.2+Math.cos(i*1.7)*.05,g:i%2}));
+    points.forEach(p=>{ctx.beginPath();ctx.arc(X(p.x),Y(p.y),4,0,Math.PI*2);ctx.fillStyle=colors[p.g];ctx.fill();});
+    const line=(fn,color,width=2,dash=[])=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.setLineDash(dash);ctx.beginPath();for(let i=0;i<=100;i++){const x=i/100,y=Math.max(0,Math.min(1,fn(x)));if(i===0)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y));}ctx.stroke();ctx.setLineDash([]);};
+    const p=value/10;
+    if(index===0){ctx.strokeStyle="#facc15";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(.52),Y(.52),12+value*4,0,Math.PI*2);ctx.stroke();}
+    if(index===1){for(let i=0;i<5;i++){const bar=(i+1)*p/6;ctx.fillStyle=colors[i%2];ctx.fillRect(L+20+i*52,T+ph*(1-bar),30,ph*bar);}}
+    if(index===2)line(x=>.18+.62*x*p,"#facc15",3);
+    if(index===3)line(x=>1/(1+Math.exp(-((x-.5)*value*2))),"#facc15",3);
+    if(index===4){line(x=>.75-.7*x,"#facc15",2);line(x=>.82-.7*x,"#a78bfa",1,[6,4]);line(x=>.68-.7*x,"#a78bfa",1,[6,4]);}
+    if(index===5){const threshold=.2+p*.6;line(x=>(x<threshold?.72:.28),"#facc15",3);}
+    if(index===6){for(let t=0;t<5;t++)line(x=>.2+.55*x+(t-2)*.025*Math.sin(x*8),colors[t%3],1.5);line(x=>.2+.55*x,"#fff",2);}
+    if(index===7)line(x=>.18+.6*x-(.18*(1-p))*Math.sin(x*3*Math.PI),"#facc15",3);
+    if(index===8){line(x=>.1+.82*x,"#facc15",3);line(x=>.18+.82*x,"#a78bfa",1,[5,4]);}
+    if(index===9){[[.25,.3],[.72,.68],[.5,.8]].slice(0,Math.max(2,Math.min(3,Math.round(value/3)))).forEach((c,i)=>{ctx.strokeStyle=colors[i];ctx.lineWidth=3;ctx.beginPath();ctx.arc(X(c[0]),Y(c[1]),9,0,Math.PI*2);ctx.moveTo(X(c[0])-13,Y(c[1]));ctx.lineTo(X(c[0])+13,Y(c[1]));ctx.moveTo(X(c[0]),Y(c[1])-13);ctx.lineTo(X(c[0]),Y(c[1])+13);ctx.stroke();});}
+  }
+
+  function build2DGallery(root) {
+    const host=$("div","competition-grid");
+    const items=[
+      ["KNN decision neighbourhood","Adjust k to change the neighbourhood radius."],
+      ["Naive Bayes likelihood profile","Change the illustrative prior/likelihood scale."],
+      ["Linear Regression fit","Adjust the slope scale of the fitted response line."],
+      ["Logistic Regression sigmoid","Adjust coefficient strength and observe the S-curve."],
+      ["SVM margin geometry","Inspect the separating line and its two margin guides."],
+      ["Decision Tree split regions","Move the split threshold and observe the stepwise prediction."],
+      ["Random Forest ensemble","Compare several weak boundaries with their aggregate trend."],
+      ["Gradient Boosting updates","Adjust the stage contribution to the additive prediction."],
+      ["PCA principal direction","Inspect the leading direction and an offset comparison line."],
+      ["K-Means centroid map","Change the cluster count and inspect centroid markers."]
+    ];
+    items.forEach(([title,note],index)=>{
+      const card=section(title,note),canvas=$("canvas","animation-canvas");canvas.width=640;canvas.height=280;
+      const label=$("label","form-field");label.appendChild($("span","field-label","Interactive parameter"));
+      const slider=$("input","text-input");slider.type="range";slider.min=1;slider.max=10;slider.value=5;
+      const value=$("strong","metric-value","5");label.append(slider,value);
+      const redraw=()=>{value.textContent=slider.value;draw2D(canvas,index,Number(slider.value));};
+      slider.addEventListener("input",redraw);redraw();card.append(canvas,label);host.append(card);
+    });
+    root.append(host);
+  }
+
   function build3DGallery(root) {
     const host = $("div", "competition-grid");
     const views = [
