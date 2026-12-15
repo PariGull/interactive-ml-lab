@@ -25,7 +25,7 @@
   const LEARNING_OUTCOMES = [
     "Translate mathematical ideas from vectors, matrices, probability, statistics, and optimization into machine-learning procedures.",
     "Implement and compare supervised algorithms, including regression, classification, trees, and ensembles.",
-    "Explore unsupervised methods such as clustering, PCA, MDS, Isomap, and LLE.",
+    "Explore unsupervised methods including K-Means clustering and Principal Component Analysis (PCA).",
     "Evaluate models using appropriate metrics, validation strategies, baselines, and error analysis.",
     "Build interactive digital artifacts that communicate model inputs, outputs, assumptions, and limitations.",
     "Discuss data provenance, privacy, fairness, interpretability, and human oversight in applied machine learning."
