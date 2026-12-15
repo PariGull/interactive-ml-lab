@@ -11,12 +11,12 @@ A browser-based machine-learning learning environment. It connects mathematical 
 ## Features
 
 - Mathematical foundations: vectors, distances, feature scaling, matrices, probability, and data previews.
-- Supervised algorithms: KNN, Gaussian Naive Bayes, Linear Regression, Logistic Regression, linear SVM, Decision Tree, and Random Forest.
-- Unsupervised algorithms: PCA, K-Means, classical MDS, Isomap, and Locally Linear Embedding (LLE).
+- Supervised algorithms: KNN, Gaussian Naive Bayes, Linear Regression, Logistic Regression, linear SVM, Decision Tree, Random Forest, and Gradient Boosting Regressor.
+- Unsupervised algorithms: PCA and K-Means. MDS, Isomap, and LLE are intentionally outside this project's selected scope.
 - In-browser face detection using MediaPipe Tasks Vision and a pretrained BlazeFace model.
 - Guided practical exercises for distance, gradient descent, impurity, sigmoid probability, and K-Means assignment.
 - Applied problem catalogue, public dataset references, and Python/scikit-learn starter examples.
-- Digital artifact gallery, model-card generator, and confusion-matrix metric calculator.
+- Competition studio with five rotatable 3D visualizations, ten controlled algorithm animations, ten adjustable what-if scenarios, three model-comparison experiments, and five functional digital artifacts.\n- Digital artifact gallery, model-card generator, and confusion-matrix metric calculator.
 - Multiple-choice knowledge assessment and deterministic in-browser algorithm validation suite.
 - End-to-end project planner with Markdown export and a 32-task checklist.
 
@@ -95,7 +95,7 @@ If a new module is added, preserve dependency order in the script tags.
 | Logistic Regression | Estimate binary class probabilities | Sigmoid and binary cross-entropy |
 | Linear SVM | Find a large-margin separating hyperplane | Hinge loss and regularization |
 | Decision Tree | Split data to reduce node impurity | Gini impurity / entropy / information gain |
-| Random Forest | Aggregate randomized trees | Bootstrap aggregation and majority voting |
+| Random Forest | Aggregate randomized trees | Bootstrap aggregation and majority voting |\n| Gradient Boosting | Add weak learners to correct residual errors | Stagewise additive model and gradient descent in function space |
 
 ### Unsupervised learning
 
@@ -107,7 +107,7 @@ If a new module is added, preserve dependency order in the script tags.
 | Isomap | Preserve manifold geodesic distances | Neighborhood graph shortest paths |
 | LLE | Preserve local reconstruction relationships | Reconstruction weights and eigenvectors |
 
-The dense eigendecomposition, distance-matrix, Isomap, and LLE implementations are designed for small teaching datasets, not large-scale production workloads.
+The eigendecomposition and clustering implementations are designed for small teaching datasets, not large-scale production workloads. Gradient Boosting uses shallow regression stumps to keep each stage transparent.
 
 ## Datasets and provenance
 
@@ -133,11 +133,11 @@ These are references, not bundled observations. Python starter examples use scik
 
 ## In-browser validation
 
-Open the **Assessment** section and run **Algorithm validation checks**. The test suite contains 15 deterministic smoke tests for:
+Open the **Assessment** section and run **Algorithm validation checks**. The test suite contains deterministic smoke tests for:
 
 - Dataset registry and core distance utilities.
 - All seven supervised estimators.
-- PCA, K-Means, MDS, Isomap, and LLE.
+- PCA and K-Means.
 - Renderer/module availability.
 
 The validation runner reports PASS/FAIL in the browser. A test suite being present in the repository does not mean it has already been executed in every browser. Record actual results after running it.
