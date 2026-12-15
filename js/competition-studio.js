@@ -345,6 +345,60 @@
     });
   }
 
+  function buildIrisProject(root) {
+    const card=section("End-to-end real-data project · Iris species classification",
+      "A complete browser-run workflow using the documented public Iris dataset: inspect the data, make a stratified train/test split, fit a selected classifier, evaluate held-out predictions, and interpret class-level errors. The four measurements are in centimetres; the three labels are species.");
+    const controls=$("div","lab-controls"),label=$("label","form-field");
+    label.appendChild($("span","field-label","Classifier"));
+    const select=$("select","text-input");
+    [["knn","K-Nearest Neighbors"],["nb","Gaussian Naive Bayes"],["tree","Decision Tree"],["forest","Random Forest"]].forEach(([v,n])=>select.appendChild(new Option(n,v)));
+    label.appendChild(select);
+    const run=button("Run complete Iris pipeline","button button-primary");
+    controls.append(label,run);
+    const output=$("div","lab-result","Choose a classifier and run the pipeline to calculate held-out metrics.");
+    run.addEventListener("click",()=>{
+      output.replaceChildren();
+      try{
+        const ds=global.MLDatasets.getDataset("iris"),featureNames=ds.features.map(f=>f.name);
+        const X=ds.rows.map(r=>featureNames.map(n=>Number(r[n]))),y=ds.rows.map(r=>r[ds.target.name]);
+        const classes=ds.target.values,train=[],test=[];
+        classes.forEach((cls,classIndex)=>{
+          const indices=y.map((v,i)=>v===cls?i:-1).filter(i=>i>=0);
+          let seed=2026+classIndex;
+          for(let i=indices.length-1;i>0;i--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const j=seed%(i+1);[indices[i],indices[j]]=[indices[j],indices[i]];}
+          test.push(...indices.slice(0,10));train.push(...indices.slice(10));
+        });
+        const Xtr=train.map(i=>X[i]),ytr=train.map(i=>y[i]),Xte=test.map(i=>X[i]),yte=test.map(i=>y[i]);
+        let model;
+        if(select.value==="knn")model=new global.MLSupervisedPart1.KNearestNeighbors({k:5});
+        if(select.value==="nb")model=new global.MLSupervisedPart1.GaussianNaiveBayes();
+        if(select.value==="tree")model=new global.MLSupervisedPart3.DecisionTreeClassifier({maxDepth:4,randomState:42});
+        if(select.value==="forest")model=new global.MLSupervisedPart3.RandomForestClassifier({nEstimators:60,maxDepth:4,randomState:42});
+        model.fit(Xtr,ytr);const pred=model.predict(Xte);
+        const correct=pred.filter((v,i)=>v===yte[i]).length,accuracy=correct/pred.length;
+        const metrics=$("div","results-grid");
+        [["Observations",String(X.length)],["Training rows",String(train.length)],["Held-out rows",String(test.length)],["Test accuracy",fmt(accuracy*100,1)+"%"]].forEach(([a,b])=>{const m=$("div","metric-card");m.append($("span","metric-label",a),$("strong","metric-value",b));metrics.append(m);});
+        output.append(metrics);
+        const matrix=classes.map(()=>classes.map(()=>0));
+        pred.forEach((v,i)=>matrix[classes.indexOf(yte[i])][classes.indexOf(v)]++);
+        const table=$("table","data-table"),head=$("thead"),hr=$("tr");["Actual \\ Predicted",...classes].forEach(v=>hr.appendChild($("th","",v)));head.append(hr);table.append(head);
+        const body=$("tbody");matrix.forEach((row,i)=>{const tr=$("tr");tr.appendChild($("th","",classes[i]));row.forEach(v=>tr.appendChild($("td","",String(v))));body.append(tr);});table.append(body);
+        output.append($("h4","","Confusion matrix"),table);
+        const perClass=$("table","data-table"),ph=$("thead"),pr=$("tr");["Species","Precision","Recall","Support"].forEach(v=>pr.appendChild($("th","",v)));ph.append(pr);perClass.append(ph);
+        const pb=$("tbody");
+        classes.forEach((cls,i)=>{const tp=matrix[i][i],fp=matrix.reduce((sum,row,j)=>sum+(j===i?0:row[i]),0),fn=matrix[i].reduce((sum,v,j)=>sum+(j===i?0:v),0),support=matrix[i].reduce((a,b)=>a+b,0);const tr=$("tr");[cls,fmt(tp/(tp+fp||1),3),fmt(tp/(tp+fn||1),3),String(support)].forEach(v=>tr.appendChild($("td","",v)));pb.append(tr);});
+        perClass.append(pb);output.append($("h4","","Per-class evaluation"),perClass);
+        if(model.featureImportances){output.append($("p","lab-explanation","Normalized feature importance: "+model.featureImportances.map((v,i)=>featureNames[i]+" "+fmt(v,3)).join(" · ")));}
+        output.append($("p","small-note","Protocol: 40 training and 10 test observations per species (stratified 80/20 split). The test set is not used for fitting. Results depend on the selected model and fixed random seed; this compact dataset is a teaching benchmark, not a deployment recommendation."));
+      }catch(e){output.append($("p","error-message",e.message));}
+    });
+    card.append(controls,output);
+    const workflow=$("ol","project-pipeline");
+    ["Problem: classify Iris species from four flower measurements","Data: 150 public observations, three classes, four numeric features","Preprocessing: verify units and missing values; scaling is not required for this small same-unit demonstration","Split: stratified 80% training / 20% held-out test data","Model: KNN, Gaussian Naive Bayes, Decision Tree, or Random Forest","Evaluation: accuracy, confusion matrix, per-class precision and recall","Interpretation: inspect class-specific errors and feature importance where available","Decision: use results as an educational benchmark; document limitations"].forEach(t=>workflow.appendChild($("li","",t)));
+    card.append($("h4","","Pipeline record"),workflow);
+    root.append(card);
+  }
+
   function buildRubric(root) {
     const card=section("Instructor-guided assessment rubric","The website is organized to demonstrate these twelve areas of learning, implementation, validation, and communication.");
     const rows=[
@@ -377,6 +431,7 @@
     const intro=$("p","lab-explanation","The views below are live teaching tools. The 3D point clouds are illustrative coordinates, while model comparisons and digital artifacts run actual local calculations. Drag 3D plots to rotate and use the mouse wheel to zoom.");
     root.append(intro);
     buildRubric(root);
+    buildIrisProject(root);
     const twoD=section("Ten interactive 2D visualizations","Each plot includes a parameter control and redraws when the input changes.");
     build2DGallery(twoD);root.append(twoD);
     const gallery=section("Five interactive 3D visualizations","Each plot supports rotation and zoom. Axes and surfaces represent the mathematical geometry of the selected method.");
