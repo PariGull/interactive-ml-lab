@@ -1,7 +1,7 @@
 /* =========================================================
    Interactive ML Lab — dataset registry
-   Real-data provenance is metadata only; no external data is
-   silently downloaded or represented as locally available.
+   The Iris observations are bundled for a reproducible teaching project;
+   other public dataset entries remain source references.
    Synthetic examples are explicitly labelled as synthetic.
    ========================================================= */
 (function (global) {
