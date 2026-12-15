@@ -6,11 +6,11 @@
 **Institution:** Bahauddin Zakariya University, Multan  
 **Instructor:** Prof. Dr. Imran Javaid
 
-A static, browser-based learning platform built for the MATH 461 website competition. It teaches the mathematics behind ten selected algorithms through interactive experiments, local computations, visualizations, model comparisons, and small decision-support artifacts.
+A browser-based learning platform for the MATH 461 website competition. It connects mathematical foundations to working algorithm implementations, guided experiments, model evaluation, and practical digital artifacts.
 
 ## Selected algorithm scope
 
-This project intentionally focuses on these ten algorithms:
+This website focuses only on these ten algorithms:
 
 1. K-Nearest Neighbors (KNN)
 2. Naive Bayes (Gaussian Naive Bayes implementation)
@@ -19,33 +19,27 @@ This project intentionally focuses on these ten algorithms:
 5. Support Vector Machine (linear SVM implementation)
 6. Decision Tree
 7. Random Forest
-8. Gradient Boosting (squared-error regression with shallow decision stumps)
+8. Gradient Boosting (squared-error regression using shallow decision stumps)
 9. Principal Component Analysis (PCA)
 10. K-Means clustering
-
-The website is intentionally limited to the ten algorithms listed above.
 
 ## Competition features
 
 - Mathematical foundations: vectors, matrices, dot products, distances, probability, feature scaling, loss functions, and optimization.
-- Interactive supervised and unsupervised workspaces with algorithm selection, parameterized model fitting, and hold-out evaluation.
+- Interactive supervised and unsupervised workspaces with model fitting and hold-out evaluation.
 - Five rotatable and zoomable 3D learning views.
 - Ten algorithm animations with Play, Pause, Step, and Reset controls.
-- Ten adjustable what-if experiments covering the selected algorithms.
-- Three computed comparison experiments: classification, regression, and clustering.
-- Five functional browser-based digital artifacts: study-score estimator, Naive Bayes probability checker, customer segment finder, Logistic Regression threshold explorer, and crop-yield teaching estimator.
-- Public dataset references for Iris, Wine Recognition, and Breast Cancer Wisconsin (Diagnostic).
-- Ten Python/scikit-learn starter examples.
-- Thirty assessment questions with explanations.
-- End-to-end project planner, data provenance notes, model evaluation tools, and a browser-based validation suite.
+- Ten adjustable what-if experiments.
+- Three computed model-comparison experiments: classification, regression, and clustering.
+- Five functional browser tools: study-score estimator, Naive Bayes probability checker, customer segment finder, Logistic Regression threshold explorer, and crop-yield teaching estimator.
+- Three public dataset references, ten Python/scikit-learn examples, and at least thirty assessment questions.
+- End-to-end project planner, data provenance notes, model evaluation tools, and browser-based validation suite.
 
-The 3D point clouds and algorithm animations are labelled as educational illustrations. The model-comparison workbench and digital artifacts perform local calculations. Bundled datasets are synthetic unless explicitly identified as public dataset references.
+The 3D point clouds and algorithm animations are educational illustrations. The model-comparison workbench and digital artifacts perform local calculations. Bundled datasets are synthetic unless explicitly identified as public dataset references.
 
 ## Run locally
 
-No build step, package installation, backend, paid API, or API key is required for the core website.
-
-From the repository root, run:
+No build step, package installation, backend, paid API, or API key is required for core functionality.
 
 ```powershell
 python -m http.server 8000
@@ -83,8 +77,6 @@ interactive-ml-lab/
     └── wiring.js
 ```
 
-Scripts are loaded in dependency order from index.html: shared utilities and datasets first, then model implementations, then workspaces and supporting interfaces, and finally the application wiring.
-
 ## Mathematical implementation notes
 
 | Algorithm | Main mathematical idea |
@@ -100,7 +92,7 @@ Scripts are loaded in dependency order from index.html: shared utilities and dat
 | PCA | Covariance matrix, eigenvalues, eigenvectors, and explained variance |
 | K-Means | Nearest-centroid assignment and within-cluster sum of squares |
 
-The Gradient Boosting browser implementation is a transparent teaching regressor that adds shallow regression stumps using squared-error residuals. It is intended for small demonstrations, not large-scale production workloads.
+The Gradient Boosting browser implementation is a transparent teaching regressor. It adds shallow regression stumps using squared-error residuals and is intended for small demonstrations, not large-scale production workloads.
 
 ## Dataset provenance
 
@@ -110,19 +102,19 @@ Three public dataset references are included:
 - [Wine Recognition](https://archive.ics.uci.edu/dataset/109/wine)
 - [Breast Cancer Wisconsin (Diagnostic)](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic)
 
-These entries link to their original sources. The website does not silently download or bundle their observations. Python examples use scikit-learn dataset loaders where available. Check source licences and citation requirements before reuse.
+These entries link to their original sources. The website does not silently download or bundle their observations. Python examples use scikit-learn dataset loaders. Check source licences and citation requirements before reuse.
 
 Three bundled teaching datasets (study-hours regression, two-class classification, and customer segmentation) are synthetic and are explicitly labelled as such. They do not represent real students or customers.
 
 ## Validation
 
-Open **Assessment → Algorithm validation checks** and run the suite. It performs deterministic smoke tests for core utilities, the selected algorithm implementations, and required workspace renderers. The test suite reports actual browser results only after it is run; do not claim a pass without executing it.
+Open **Assessment → Algorithm validation checks** and run the suite. It performs deterministic smoke tests for core utilities, selected algorithm implementations, and required workspace renderers. The test suite reports browser results only after it is run; do not claim a pass without executing it.
 
 ## GitHub Pages
 
 Repository: https://github.com/PariGull/interactive-ml-lab
 
-Expected public website URL (after GitHub Pages is enabled for `main` / root):
+Expected public website URL, after GitHub Pages is enabled for `main` / root:
 
 https://parigull.github.io/interactive-ml-lab/
 
@@ -130,12 +122,12 @@ To enable Pages, open repository **Settings → Pages**, choose **Deploy from a 
 
 ## Responsible use and academic ownership
 
-- Keep preprocessing inside the training pipeline to avoid leakage.
+- Fit preprocessing only on training data to avoid leakage.
 - Use validation data for model selection and reserve the test set for final evaluation.
 - Report appropriate metrics; accuracy alone is not enough for every classification problem.
 - Distinguish synthetic demonstrations from empirical evidence.
 - Document data sources, permissions, assumptions, limitations, and intended users.
 - Do not use the Breast Cancer Wisconsin teaching example for diagnosis.
-- AI-assisted development must be disclosed according to course requirements. The student must understand, verify, customize, and be able to defend the code and mathematics.
+- Disclose AI-assisted development according to course requirements. The student must understand, verify, customize, and be able to defend the code and mathematics.
 
 This is an educational learning environment. Its outputs are not production-ready decisions or guarantees of real-world performance.
