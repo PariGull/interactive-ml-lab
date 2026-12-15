@@ -51,6 +51,12 @@
       formula: "ŷ = majority vote of T randomized decision trees",
       explanation: "A random forest averages many trees trained on bootstrap samples and random feature subsets. Aggregation generally reduces the variance of a single deep tree."
     },
+    gradientBoosting: {
+      label: "Gradient Boosting Regressor",
+      task: "regression",
+      formula: "Fₘ(x) = Fₘ₋₁(x) + η hₘ(x); fit each weak learner to the negative gradient (residual)",
+      explanation: "Gradient Boosting builds an additive model in stages. Each shallow regression stump learns the remaining residual pattern; the learning rate controls each update. This browser implementation uses squared-error loss and decision stumps for transparency."
+    },
     linear: {
       label: "Linear Regression",
       task: "regression",
@@ -103,8 +109,9 @@
     const one = global.MLSupervisedPart1;
     const two = global.MLSupervisedPart2;
     const three = global.MLSupervisedPart3;
-    if (!one || !two || !three) {
-      throw new Error("Load all three supervised algorithm files before this workspace.");
+    const four = global.MLSupervisedPart4;
+    if (!one || !two || !three || !four) {
+      throw new Error("Load all four supervised algorithm files before this workspace.");
     }
     if (id === "knn") return one.KNearestNeighbors({ k: Math.min(3, trainSize), task: "classification", metric: "euclidean" });
     if (id === "naiveBayes") return new one.GaussianNaiveBayes({ varianceSmoothing: 1e-8 });
@@ -113,6 +120,7 @@
     if (id === "tree") return new three.DecisionTreeClassifier({ maxDepth: 4, minSamplesLeaf: 1, criterion: "gini", randomState: 42 });
     if (id === "forest") return new three.RandomForestClassifier({ nEstimators: 35, maxDepth: 4, maxFeatures: "sqrt", randomState: 42 });
     if (id === "linear") return new one.LinearRegression({ learningRate: 0.01, iterations: 2500, l2: 0.001 });
+    if (id === "gradientBoosting") return new four.GradientBoostingRegressor({ nEstimators: 35, learningRate: 0.08 });
     throw new Error("Choose a supported supervised algorithm.");
   }
 
@@ -137,6 +145,7 @@
     algorithmSelect.appendChild(option("tree", ALGORITHMS.tree.label));
     algorithmSelect.appendChild(option("forest", ALGORITHMS.forest.label));
     algorithmSelect.appendChild(option("linear", ALGORITHMS.linear.label));
+    algorithmSelect.appendChild(option("gradientBoosting", ALGORITHMS.gradientBoosting.label));
     algorithmLabel.appendChild(algorithmSelect);
 
     const datasetLabel = el("label", "form-field");
@@ -238,6 +247,10 @@
           "Evaluation uses a fixed-seed random hold-out split (75% training, 25% test, rounded up for the test set). With these small teaching datasets, a single split is illustrative rather than a reliable estimate of generalization performance.");
         result.appendChild(note);
 
+        if (algorithmId === "gradientBoosting") {
+          const history = model.getParameters().history;
+          result.appendChild(el("p", "lab-explanation", "Boosting stages: " + history.length + "; final training MSE: " + metric(history[history.length - 1].mse, 4) + ". Each stage fits a stump to the current residuals."));
+        }
         if (algorithmId === "tree" || algorithmId === "forest") {
           const importance = model.featureImportances;
           const summary = importance.map((value, index) => featureNames[index] + ": " + metric(value, 3)).join(" · ");
