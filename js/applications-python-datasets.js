@@ -221,6 +221,113 @@ labels = model.fit_predict(X_scaled)
 data["cluster"] = labels
 print(data.groupby("cluster")[features].mean())
 print("Silhouette score:", silhouette_score(X_scaled, labels))`
+    },
+    knn: {
+      title: "Python · KNN classification",
+      note: "Scaling is fitted inside a pipeline to avoid leakage from the test set.",
+      code: `from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+
+data = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    data.data, data.target, test_size=0.25, random_state=42, stratify=data.target
+)
+model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))
+model.fit(X_train, y_train)
+print("Test accuracy:", accuracy_score(y_test, model.predict(X_test)))`
+    },
+    naiveBayes: {
+      title: "Python · Gaussian Naive Bayes",
+      note: "A probabilistic baseline for numeric features.",
+      code: `from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import classification_report
+
+data = load_wine()
+X_train, X_test, y_train, y_test = train_test_split(
+    data.data, data.target, test_size=0.25, random_state=42, stratify=data.target
+)
+model = GaussianNB()
+model.fit(X_train, y_train)
+print(classification_report(y_test, model.predict(X_test)))`
+    },
+    linearRegression: {
+      title: "Python · Linear Regression",
+      note: "Evaluate regression with MAE and RMSE on held-out observations.",
+      code: `from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+import numpy as np
+
+data = fetch_california_housing()
+X_train, X_test, y_train, y_test = train_test_split(
+    data.data, data.target, test_size=0.2, random_state=42
+)
+model = LinearRegression().fit(X_train, y_train)
+pred = model.predict(X_test)
+print("MAE:", mean_absolute_error(y_test, pred))
+print("RMSE:", np.sqrt(mean_squared_error(y_test, pred)))`
+    },
+    svm: {
+      title: "Python · Support Vector Machine",
+      note: "Use scaling and a stratified hold-out split for a fair classifier evaluation.",
+      code: `from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import classification_report
+
+data = load_breast_cancer()
+X_train, X_test, y_train, y_test = train_test_split(
+    data.data, data.target, test_size=0.25, random_state=42, stratify=data.target
+)
+model = make_pipeline(StandardScaler(), SVC(C=1.0, kernel="rbf"))
+model.fit(X_train, y_train)
+print(classification_report(y_test, model.predict(X_test)))`
+    },
+    decisionTree: {
+      title: "Python · Decision Tree classification",
+      note: "Control depth to manage model complexity.",
+      code: `from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.metrics import accuracy_score
+
+data = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    data.data, data.target, test_size=0.25, random_state=42, stratify=data.target
+)
+model = DecisionTreeClassifier(max_depth=3, random_state=42)
+model.fit(X_train, y_train)
+print("Test accuracy:", accuracy_score(y_test, model.predict(X_test)))`
+    },
+    gradientBoosting: {
+      title: "Python · Gradient Boosting regression",
+      note: "The model adds shallow trees sequentially to reduce residual loss.",
+      code: `from sklearn.datasets import fetch_california_housing
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.metrics import mean_absolute_error, mean_squared_error
+import numpy as np
+
+data = fetch_california_housing()
+X_train, X_test, y_train, y_test = train_test_split(
+    data.data, data.target, test_size=0.2, random_state=42
+)
+model = GradientBoostingRegressor(
+    n_estimators=100, learning_rate=0.05, max_depth=2, random_state=42
+)
+model.fit(X_train, y_train)
+pred = model.predict(X_test)
+print("MAE:", mean_absolute_error(y_test, pred))
+print("RMSE:", np.sqrt(mean_squared_error(y_test, pred)))`
     }
   };
 
