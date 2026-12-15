@@ -1044,3 +1044,29 @@ input:disabled {
     margin-bottom: 10px;
   }
 }
+
+
+/* Competition studio: rotatable 3D plots, controlled animations and tools. */
+.competition-studio { display: grid; gap: 1.25rem; }
+.competition-card { min-width: 0; }
+.competition-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.viz-3d, .animation-canvas {
+  display: block; width: 100%; height: auto; border: 1px solid rgba(148,163,184,.22);
+  border-radius: 14px; background: #0b1424; touch-action: pan-y;
+}
+.viz-3d { cursor: grab; }
+.viz-3d:active { cursor: grabbing; }
+.animation-canvas { cursor: default; }
+.small-note { display: block; color: var(--muted, #64748b); font-size: .82rem; line-height: 1.5; margin: .55rem 0; }
+.button-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .65rem; }
+.button-row .small-note { margin-left: auto; }
+.comparison-result { margin-top: 1rem; }
+.comparison-result h4 { margin-bottom: .5rem; }
+.competition-card output.lab-result { display: block; white-space: pre-line; margin-top: .8rem; }
+.competition-card input[type="range"] { accent-color: var(--accent, #38bdf8); width: 100%; }
+.competition-card .form-field { min-width: 0; }
+.competition-card .metric-value { display: inline-block; margin: .35rem 0; }
+@media (max-width: 760px) {
+  .competition-grid { grid-template-columns: 1fr; }
+  .button-row .small-note { width: 100%; margin-left: 0; }
+}
