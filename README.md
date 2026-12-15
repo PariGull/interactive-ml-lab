@@ -23,7 +23,7 @@ This project intentionally focuses on these ten algorithms:
 9. Principal Component Analysis (PCA)
 10. K-Means clustering
 
-MDS, Isomap, LLE, face detection, Gaussian Mixture Models, and Kernel Density Estimation are not part of this project's selected algorithm scope.
+The website is intentionally limited to the ten algorithms listed above.
 
 ## Competition features
 
