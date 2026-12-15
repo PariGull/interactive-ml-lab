@@ -175,8 +175,7 @@
       ],
       answer: 2,
       explanation: "Responsible use requires evidence on relevant populations, transparency about limitations, monitoring, and appropriate human review."
-    }
-
+    },
     {
       topic: "KNN",
       question: "What happens when k is increased in KNN?",
