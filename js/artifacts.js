@@ -59,14 +59,14 @@
       link: "#applications"
     },
     {
-      title: "Image face-detection interface",
-      stakeholder: "Computer-vision learner or researcher",
-      problem: "A user needs to inspect face-localization results on an image or camera stream.",
-      algorithm: "Browser-native FaceDetector API",
-      output: "Local image preview with detected bounding boxes.",
-      value: "Measure detection coverage and localization quality against annotated examples.",
-      status: "Prototype available where supported",
-      link: "#artifacts"
+      title: "Spam-message probability checker",
+      stakeholder: "Digital safety learner",
+      problem: "A user wants to understand how evidence changes a message-class probability.",
+      algorithm: "Naive Bayes",
+      output: "Posterior probability and threshold-based label from editable priors and likelihoods.",
+      value: "Compare false-positive and false-negative trade-offs on a labelled validation set.",
+      status: "Interactive calculator in Competition Studio",
+      link: "#competition-studio"
     },
     {
       title: "Model evaluation report",
@@ -82,7 +82,7 @@
       title: "Recommendation prototype",
       stakeholder: "Digital product manager",
       problem: "Users need relevant items from a large catalogue.",
-      algorithm: "Nearest neighbors, content similarity, collaborative filtering",
+      algorithm: "KNN",
       output: "Ranked recommendations with explanation and feedback capture.",
       value: "Measure precision@k, recall@k, diversity, and controlled user engagement.",
       status: "Design specification",
@@ -92,7 +92,7 @@
       title: "Fraud-review prioritization queue",
       stakeholder: "Fraud operations analyst",
       problem: "A review team cannot investigate every transaction at the same priority.",
-      algorithm: "Classification and anomaly detection",
+      algorithm: "Logistic Regression, SVM, Random Forest",
       output: "Ranked cases, evidence indicators, and human-review workflow.",
       value: "Measure precision at review capacity, recall, and false-positive burden.",
       status: "Design specification",
@@ -102,9 +102,9 @@
       title: "Dimensionality-reduction visualizer",
       stakeholder: "Researcher or ML student",
       problem: "High-dimensional feature relationships are difficult to inspect.",
-      algorithm: "PCA, MDS, Isomap, LLE",
+      algorithm: "PCA",
       output: "Two-dimensional embedding with method diagnostics.",
-      value: "Measure explained variance, stress, neighborhood preservation, and stability.",
+      value: "Measure explained variance, reconstruction information loss, and stability.",
       status: "Prototype available",
       link: "#unsupervised"
     }
