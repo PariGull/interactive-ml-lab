@@ -1,9 +1,9 @@
 /* ==========================================================================
  * INTERACTIVE ML LAB — UNSUPERVISED LEARNING WORKSPACE
  *
- * Integrates PCA, K-Means, classical MDS, Isomap, and LLE using the local
+ * Integrates only the selected PCA and K-Means methods using the local
  * synthetic customer-segmentation teaching dataset.
- * Dependencies: datasets.js, algos-unsupervised-1.js, algos-unsupervised-2.js
+ * Dependencies: datasets.js and algos-unsupervised-1.js
  * ========================================================================== */
 (function (global) {
   "use strict";
