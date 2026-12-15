@@ -176,6 +176,126 @@
       answer: 2,
       explanation: "Responsible use requires evidence on relevant populations, transparency about limitations, monitoring, and appropriate human review."
     }
+
+    {
+      topic: "KNN",
+      question: "What happens when k is increased in KNN?",
+      options: ["The model uses fewer neighbours", "The decision boundary generally becomes smoother", "All distances become zero", "The model stops using labels"],
+      answer: 1,
+      explanation: "A larger neighbourhood averages over more observations. This can reduce variance but may increase bias."
+    },
+    {
+      topic: "Naive Bayes",
+      question: "Why is the word naive used in Naive Bayes?",
+      options: ["It assumes conditional independence of features given the class", "It assumes all classes are equally likely", "It never uses probability", "It requires no training data"],
+      answer: 0,
+      explanation: "The conditional-independence assumption simplifies the likelihood into a product of feature-wise likelihoods."
+    },
+    {
+      topic: "Linear Regression",
+      question: "What does a residual represent?",
+      options: ["Predicted value plus actual value", "Actual value minus predicted value", "The slope of the fitted line", "The sample size"],
+      answer: 1,
+      explanation: "For observation i, the residual is eᵢ = yᵢ − ŷᵢ. Least squares minimizes the sum of squared residuals."
+    },
+    {
+      topic: "Linear Regression",
+      question: "What does the coefficient of determination R² describe?",
+      options: ["The number of model parameters", "The fraction of target variance explained relative to a mean baseline", "The average absolute error", "The training time"],
+      answer: 1,
+      explanation: "R² compares residual sum of squares with total sum of squares; it can be negative on held-out data."
+    },
+    {
+      topic: "Logistic Regression",
+      question: "What is the range of the logistic sigmoid?",
+      options: ["All real numbers", "−1 to 1", "0 to 1", "0 to infinity"],
+      answer: 2,
+      explanation: "The sigmoid maps a real-valued linear score to a probability-like value strictly between zero and one."
+    },
+    {
+      topic: "Logistic Regression",
+      question: "What happens when the classification threshold is raised?",
+      options: ["More observations are predicted positive", "Fewer observations are predicted positive", "The fitted coefficients change automatically", "The training labels are removed"],
+      answer: 1,
+      explanation: "A higher threshold makes a positive prediction harder, often increasing precision while reducing recall."
+    },
+    {
+      topic: "SVM",
+      question: "Which observations determine the position of a maximum-margin SVM boundary?",
+      options: ["Only the farthest observations", "The support vectors near the margin", "Only observations with zero features", "The test observations"],
+      answer: 1,
+      explanation: "Support vectors are the observations that constrain the separating margin and boundary."
+    },
+    {
+      topic: "SVM",
+      question: "In a soft-margin SVM, what does C control?",
+      options: ["The trade-off between margin width and training violations", "The number of features", "The number of clusters", "The probability threshold"],
+      answer: 0,
+      explanation: "A larger C penalizes margin violations more strongly; a smaller C permits more violations for a wider margin."
+    },
+    {
+      topic: "Decision Tree",
+      question: "What is the purpose of a split in a classification tree?",
+      options: ["Increase node impurity", "Create child groups with greater class purity", "Normalize every feature", "Calculate principal components"],
+      answer: 1,
+      explanation: "A split is selected to reduce weighted impurity, such as Gini impurity or entropy."
+    },
+    {
+      topic: "Decision Tree",
+      question: "Which control can reduce overfitting in a decision tree?",
+      options: ["Unlimited depth", "Maximum depth", "Removing the target", "Using the test set for training"],
+      answer: 1,
+      explanation: "Limiting depth restricts tree complexity and can improve generalization."
+    },
+    {
+      topic: "Random Forest",
+      question: "How does a Random Forest differ from one decision tree?",
+      options: ["It combines predictions from many randomized trees", "It uses no training labels", "It is always linear", "It has no hyperparameters"],
+      answer: 0,
+      explanation: "Bootstrap samples and feature randomness create diversity; aggregation reduces variance compared with a single tree."
+    },
+    {
+      topic: "Gradient Boosting",
+      question: "What is the role of each new weak learner in Gradient Boosting?",
+      options: ["Replace the entire dataset", "Fit the remaining errors or negative gradients", "Randomly delete earlier learners", "Calculate class priors only"],
+      answer: 1,
+      explanation: "Each stage adds a learner that moves the current model toward lower loss, often by fitting residuals for squared-error regression."
+    },
+    {
+      topic: "Gradient Boosting",
+      question: "What is the effect of a smaller learning rate?",
+      options: ["Each stage contributes less to the ensemble", "All trees become deeper", "The target variable changes", "The model no longer needs validation"],
+      answer: 0,
+      explanation: "Shrinkage reduces each update. More boosting stages may be needed to reach a similar training fit."
+    },
+    {
+      topic: "PCA",
+      question: "What does the first principal component represent?",
+      options: ["The direction of maximum variance", "The smallest original feature", "The class with most observations", "The nearest cluster centre"],
+      answer: 0,
+      explanation: "The first principal component is the leading eigenvector of the covariance matrix and captures the largest variance direction."
+    },
+    {
+      topic: "PCA",
+      question: "Why can standardization matter before PCA?",
+      options: ["It makes every row identical", "Features with large units can dominate the covariance structure", "It guarantees two components", "It removes the need for interpretation"],
+      answer: 1,
+      explanation: "When units differ, standardization prevents large-scale features from dominating solely because of their measurement scale."
+    },
+    {
+      topic: "K-Means",
+      question: "How is a centroid updated in K-Means?",
+      options: ["It becomes the mean of points assigned to that cluster", "It becomes the farthest point", "It is chosen from the test set", "It is calculated using Bayes' theorem"],
+      answer: 0,
+      explanation: "After assignment, each centroid is recomputed as the coordinate-wise mean of its assigned observations."
+    },
+    {
+      topic: "Model validation",
+      question: "Why should preprocessing be fitted only on training data?",
+      options: ["To prevent information leakage from validation or test data", "To increase the test-set size", "To force all predictions to be correct", "To remove the need for a baseline"],
+      answer: 0,
+      explanation: "Fitting transformations on all data leaks information about held-out observations into model development."
+    }
   ];
 
   function el(tag, className, text) {
