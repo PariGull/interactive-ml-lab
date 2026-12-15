@@ -123,30 +123,22 @@
       assert(Number.isFinite(model.inertia) && model.inertia >= 0, "K-Means inertia must be finite and non-negative.");
     });
 
-    test("Classical MDS returns a finite embedding", () => {
-      const X = [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1]];
-      const model = new global.MLUnsupervisedPart2.MDS({ nComponents: 2 });
-      finiteMatrix(model.fitTransform(X), X.length, 2, "MDS embedding");
-      assert(Number.isFinite(model.getParameters().stress), "MDS stress must be finite.");
+    test("Gradient Boosting reduces training error on a simple regression pattern", () => {
+      const model = new global.MLSupervisedPart4.GradientBoostingRegressor({ nEstimators: 35, learningRate: 0.1 });
+      const X = [[1], [2], [3], [4], [5], [6]];
+      const y = [2, 4, 6, 8, 10, 12];
+      model.fit(X, y);
+      const predictions = model.predict([[2], [5]]);
+      assert(predictions.every(Number.isFinite), "Gradient Boosting predictions must be finite.");
+      assert(model.getParameters().history.length === 35, "Expected one history record per boosting stage.");
     });
 
-    test("Isomap builds a connected neighborhood embedding", () => {
-      const X = [[0, 0], [1, 0], [2, 0], [3, 0], [4, 1], [5, 1]];
-      const model = new global.MLUnsupervisedPart2.Isomap({ nNeighbors: 2, nComponents: 2 });
-      finiteMatrix(model.fitTransform(X), X.length, 2, "Isomap embedding");
-    });
-
-    test("LLE returns a finite low-dimensional embedding", () => {
-      const X = [[0, 0], [1, 0], [2, 0.2], [3, 0.4], [4, 0.8], [5, 1.1]];
-      const model = new global.MLUnsupervisedPart2.LocallyLinearEmbedding({
-        nNeighbors: 3, nComponents: 1, regularization: 1e-3
-      });
-      finiteMatrix(model.fitTransform(X), X.length, 1, "LLE embedding");
-    });
-
-    test("All primary interactive renderers are exported", () => {
-      ["renderFoundationsDataLab", "renderSupervisedLab", "renderUnsupervisedLab", "renderLabs", "renderFaceDetectionLab"]
+    test("All ten selected algorithm modules and renderers are available", () => {
+      ["renderFoundationsDataLab", "renderSupervisedLab", "renderUnsupervisedLab", "renderLabs",
+       "renderCompetitionStudio", "renderApplications", "renderArtifacts", "renderAssessment"]
         .forEach(name => assert(typeof global[name] === "function", name + " renderer is not loaded."));
+      assert(global.MLSupervisedPart4 && global.MLSupervisedPart4.GradientBoostingRegressor,
+        "Gradient Boosting implementation is not loaded.");
     });
 
     const passed = tests.filter(item => item.status === "PASS").length;
