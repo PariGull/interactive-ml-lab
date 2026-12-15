@@ -140,7 +140,7 @@
   function buildDataPreview() {
     const section = card(
       "6. Inspect a teaching dataset",
-      "This built-in dataset is synthetic and exists only to make the relationship between a feature and a target easy to inspect. It is not collected student data."
+      "This built-in dataset is synthetic and exists only to make the relationship between a feature and a target easy to inspect. Public sources are listed in the dataset catalogue; respect source terms, access policies, and attribution when collecting data. This site does not perform automated web scraping."
     );
     const select = element("select", "text-input");
     select.name = "dataset";
@@ -227,6 +227,23 @@
       const x = parseVector(read(section, "matrix-x"), "Input vector");
       const result = CORE.matrixVectorMultiply(rows, x);
       message = "A × x = [" + result.map(format).join(", ") + "]";
+    } else if (action === "clean") {
+      const raw=read(section,"clean-values").split(",").map(value=>value.trim());
+      const observed=raw.filter(value=>value!=="").map(Number);
+      if(!observed.length||observed.some(value=>!Number.isFinite(value)))throw new Error("Enter numeric values and leave missing positions blank.");
+      const sorted=observed.slice().sort((a,b)=>a-b);
+      const mean=observed.reduce((sum,value)=>sum+value,0)/observed.length;
+      const median=sorted.length%2?sorted[(sorted.length-1)/2]:(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
+      const fill=section._strategy.value==="median"?median:mean;
+      const cleaned=raw.map(value=>value===""?fill:Number(value));
+      message="Imputation value = "+format(fill)+" ("+section._strategy.value+")\\nCleaned values = ["+cleaned.map(format).join(", ")+"]\\nMissing values filled = "+(raw.length-observed.length);
+    } else if (action === "feature") {
+      const a=parseVector(read(section,"feature-a"),"Feature A"),b=parseVector(read(section,"feature-b"),"Feature B");
+      if(a.length!==b.length)throw new Error("Feature A and Feature B must contain the same number of values.");
+      const op=section._operation.value;
+      if(op==="ratio"&&b.some(value=>value===0))throw new Error("Feature B cannot contain zero for a ratio.");
+      const result=a.map((value,index)=>op==="product"?value*b[index]:op==="ratio"?value/b[index]:value-b[index]);
+      message="Derived feature = ["+result.map(format).join(", ")+"]\\nOperation = "+op;
     } else if (action === "probability") {
       const weights = parseVector(read(section, "prob-weights"), "Weights");
       if (weights.some(function (value) { return value < 0; })) {
@@ -242,6 +259,45 @@
     section._output.classList.remove("is-error");
   }
 
+  function buildCleaningLab() {
+    const section = card(
+      "7. Data wrangling and missing-value treatment",
+      "Real datasets may contain missing entries. Choose a transparent imputation rule; in a real project, fit imputation values on training data only."
+    );
+    const form = element("div", "lab-controls");
+    form.appendChild(field("Values (leave a position blank for missing)", "clean-values", "10, 12, , 15, 18"));
+    const select = element("select", "text-input");
+    [["mean","Impute with mean"],["median","Impute with median"]].forEach(item=>{
+      const opt=element("option","",item[1]);opt.value=item[0];select.appendChild(opt);
+    });
+    const label=element("label","form-field");
+    label.appendChild(element("span","field-label","Imputation strategy"));label.appendChild(select);
+    form.appendChild(label);
+    form.appendChild(actionButton("Clean data", "clean"));
+    const output=resultBox();form.appendChild(output);section.appendChild(form);
+    section._output=output;section._strategy=select;
+    return section;
+  }
+
+  function buildFeatureLab() {
+    const section = card(
+      "8. Feature engineering",
+      "Create a new variable from existing features. A derived ratio or interaction can make a useful pattern easier for a model to learn."
+    );
+    const form=element("div","lab-controls");
+    form.appendChild(field("Feature A values","feature-a","2, 4, 6"));
+    form.appendChild(field("Feature B values","feature-b","1, 2, 3"));
+    const select=element("select","text-input");
+    [["product","A × B"],["ratio","A ÷ B"],["difference","A − B"]].forEach(item=>{
+      const opt=element("option","",item[1]);opt.value=item[0];select.appendChild(opt);
+    });
+    const label=element("label","form-field");label.appendChild(element("span","field-label","Derived feature"));label.appendChild(select);
+    form.appendChild(label);form.appendChild(actionButton("Create feature","feature"));
+    const output=resultBox();form.appendChild(output);section.appendChild(form);
+    section._output=output;section._operation=select;
+    return section;
+  }
+
   function renderFoundationsDataLab(target) {
     const root = typeof target === "string" ? document.querySelector(target) : target;
     if (!root) throw new Error("Foundations workspace element was not found.");
@@ -249,7 +305,7 @@
 
     const intro = element("div", "workspace-intro");
     intro.appendChild(element("h3", "", "Mathematical foundations, explored interactively"));
-    intro.appendChild(element("p", "", "Edit the values in each experiment. The calculations run locally in your browser using the shared mathematical utilities."));
+    intro.appendChild(element("p", "", "Edit the values in each experiment. The calculations run locally in your browser. The data workflow covers source selection, data quality, preprocessing, feature engineering, and leakage-aware model preparation."));
     root.appendChild(intro);
 
     const grid = element("div", "lab-grid");
@@ -259,7 +315,9 @@
       buildScalingLab(),
       buildMatrixLab(),
       buildProbabilityLab(),
-      buildDataPreview()
+      buildDataPreview(),
+      buildCleaningLab(),
+      buildFeatureLab()
     ];
     labs.forEach(function (lab) { grid.appendChild(lab); });
     root.appendChild(grid);
