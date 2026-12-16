@@ -101,7 +101,7 @@
     const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
     ctx.clearRect(0,0,w,h);ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
     const L=42,R=18,T=18,B=32,pw=w-L-R,ph=h-T-B;
-    ctx.strokeStyle="rgba(148,163,184,.35)";ctx.lineWidth=1;
+    ctx.strokeStyle="rgba(71,85,105,.32)";ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,T+ph);ctx.lineTo(L+pw,T+ph);ctx.stroke();
     const X=x=>L+x*pw,Y=y=>T+(1-y)*ph;
     const colors=["#38bdf8","#f59e0b","#a78bfa"];
@@ -188,7 +188,7 @@
 
   function drawAnimation(canvas,index,step) {
     const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
-    ctx.clearRect(0,0,w,h);ctx.fillStyle="#0b1424";ctx.fillRect(0,0,w,h);
+    ctx.clearRect(0,0,w,h);ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);
     ctx.strokeStyle="rgba(148,163,184,.35)";ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(35,h-28);ctx.lineTo(w-20,h-28);ctx.moveTo(35,18);ctx.lineTo(35,h-28);ctx.stroke();
     const progress=step/6;
@@ -223,7 +223,7 @@
         for(let i=0;i<7;i++){const x=70+i*68;const y=220-(20+i*17)*progress;ctx.fillStyle="#f59e0b";ctx.fillRect(x,y,13,220-y);}
       }
     }
-    ctx.fillStyle="#52647b";ctx.font="13px sans-serif";ctx.fillText("Step "+(step+1)+" of 7",w-105,h-10);
+    ctx.fillStyle="#526078";ctx.font="13px sans-serif";ctx.fillText("Step "+(step+1)+" of 7",w-105,h-10);
   }
 
   function buildAnimationLab(root) {
