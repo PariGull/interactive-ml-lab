@@ -28,6 +28,46 @@
     }
   }
 
+  function initializeTheme() {
+    const root = document.documentElement;
+    const toggle = document.querySelector(".theme-toggle");
+    const label = toggle && toggle.querySelector(".theme-toggle-label");
+    const icon = toggle && toggle.querySelector(".theme-toggle-icon");
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+    let savedTheme = "dark";
+    try {
+      const stored = global.localStorage.getItem("interactive-ml-lab-theme");
+      if (stored === "light" || stored === "dark") savedTheme = stored;
+    } catch (_) {
+      // Storage may be unavailable; the in-page toggle still works.
+    }
+
+    function applyTheme(theme, persist) {
+      const isLight = theme === "light";
+      root.setAttribute("data-theme", isLight ? "light" : "dark");
+      if (toggle) {
+        toggle.setAttribute("aria-pressed", String(isLight));
+        toggle.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
+      }
+      if (label) label.textContent = isLight ? "Dark mode" : "Light mode";
+      if (icon) icon.textContent = isLight ? "☾" : "☀";
+      if (metaTheme) metaTheme.setAttribute("content", isLight ? "#f3f6fb" : "#0b1220");
+      if (persist) {
+        try { global.localStorage.setItem("interactive-ml-lab-theme", isLight ? "light" : "dark"); }
+        catch (_) { /* Keep the selected theme for this page view. */ }
+      }
+    }
+
+    applyTheme(savedTheme, false);
+    if (toggle) {
+      toggle.addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        applyTheme(next, true);
+      });
+    }
+  }
+
   function initializeNavigation() {
     const toggle = document.querySelector(".menu-toggle");
     const nav = document.getElementById("primary-nav");
@@ -48,6 +88,7 @@
   function initialize() {
     if (global.__interactiveMLLabInitialized) return;
     global.__interactiveMLLabInitialized = true;
+    initializeTheme();
     initializeNavigation();
 
     initializeSection("foundations-workspace", "Mathematical foundations",
