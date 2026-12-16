@@ -58,6 +58,8 @@
       global.renderUnsupervisedLab);
     initializeSection("labs-workspace", "Guided practical labs",
       global.renderLabs);
+    initializeSection("advanced-topics-workspace", "Manifold learning and face detection",
+      global.renderAdvancedTopics);
     initializeSection("applications-workspace", "Applications and datasets",
       global.renderApplications);
     initializeSection("competition-studio-workspace", "Competition studio",
