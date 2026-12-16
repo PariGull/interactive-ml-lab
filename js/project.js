@@ -1,248 +1,306 @@
 /* ==========================================================================
- * INTERACTIVE ML LAB — END-TO-END PROJECT BUILDER
- *
- * Turns a real problem statement into a structured, editable ML project
- * blueprint. The generated plan is a template, not a claim that data or
- * model results already exist.
+ * END-TO-END RANDOM FOREST PROJECT
+ * Iris species classification using a reproducible train/test workflow.
+ * All metrics are calculated in the browser from the bundled UCI Iris data.
  * ========================================================================== */
 (function (global) {
   "use strict";
 
-  const STAGES = [
-    {
-      title: "1. Define the problem and stakeholder",
-      tasks: [
-        "Name the person or organization that experiences the problem.",
-        "Describe the current process and why it is insufficient.",
-        "Define the decision the model output is intended to support.",
-        "Specify a measurable success criterion and a baseline."
-      ]
-    },
-    {
-      title: "2. Find and audit the data",
-      tasks: [
-        "Record the source, licence, collection method, and date range.",
-        "Confirm consent, privacy, permitted use, and data minimization.",
-        "Inspect rows, columns, missing values, duplicates, and outliers.",
-        "Check label quality, class balance, and possible data leakage."
-      ]
-    },
-    {
-      title: "3. Prepare features and targets",
-      tasks: [
-        "Define the target variable and prediction time horizon.",
-        "Select features that are available at decision time.",
-        "Encode categorical values and scale features when appropriate.",
-        "Document every transformation and fit it on training data only."
-      ]
-    },
-    {
-      title: "4. Split and establish a baseline",
-      tasks: [
-        "Choose a random or time-based split that matches the data-generating process.",
-        "Keep the test set untouched until final evaluation.",
-        "Build a simple baseline model.",
-        "Record the split seed, sizes, and class/target distributions."
-      ]
-    },
-    {
-      title: "5. Train and tune candidate models",
-      tasks: [
-        "Choose algorithms that match the task and data assumptions.",
-        "Tune parameters using training data and validation or cross-validation.",
-        "Compare models using the same evaluation protocol.",
-        "Record hyperparameters, random seeds, and training limitations."
-      ]
-    },
-    {
-      title: "6. Evaluate and interpret",
-      tasks: [
-        "Report metrics appropriate to the problem and error costs.",
-        "Inspect residuals or confusion-matrix error types.",
-        "Compare performance against the baseline.",
-        "Check subgroup performance, calibration, and uncertainty where relevant."
-      ]
-    },
-    {
-      title: "7. Build the digital artifact",
-      tasks: [
-        "Design an interface for the actual stakeholder and workflow.",
-        "Show inputs, outputs, explanations, and model limitations.",
-        "Add validation, error handling, and accessible interaction.",
-        "Keep human review for consequential decisions."
-      ]
-    },
-    {
-      title: "8. Document, monitor, and present",
-      tasks: [
-        "Write a model card and data-provenance statement.",
-        "Describe limitations, risks, and intended non-uses.",
-        "Define monitoring for drift, performance, and harms.",
-        "Prepare a reproducible demonstration and explain the mathematics."
-      ]
-    }
+  const $ = (tag, cls, value) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (value !== undefined) node.textContent = value;
+    return node;
+  };
+  const fmt = (value, digits = 1) => Number(value).toFixed(digits);
+  const CLASS_NAMES = ["setosa", "versicolor", "virginica"];
+  const FEATURES = [
+    ["sepalLength", "Sepal length (cm)", 4.3, 7.9, 0.1, 5.8],
+    ["sepalWidth", "Sepal width (cm)", 2.0, 4.4, 0.1, 3.0],
+    ["petalLength", "Petal length (cm)", 1.0, 6.9, 0.1, 3.8],
+    ["petalWidth", "Petal width (cm)", 0.1, 2.5, 0.1, 1.2]
   ];
 
-  function el(tag, className, text) {
-    const node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined) node.textContent = text;
-    return node;
-  }
-
-  function field(labelText, defaultValue, name, multiline) {
-    const label = el("label", "form-field");
-    label.appendChild(el("span", "field-label", labelText));
-    const input = multiline ? el("textarea", "text-input") : el("input", "text-input");
-    if (!multiline) input.type = "text";
-    input.name = name;
-    input.value = defaultValue || "";
-    if (multiline) {
-      input.rows = 3;
-      input.placeholder = "Describe the project details…";
+  function seededShuffle(items, seed) {
+    const result = items.slice();
+    let state = seed >>> 0;
+    const random = () => {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      return state / 4294967296;
+    };
+    for (let i = result.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [result[i], result[j]] = [result[j], result[i]];
     }
-    label.appendChild(input);
-    return { label, input };
+    return result;
   }
 
-  function renderProjectBuilder(target) {
+  function stratifiedSplit(rows, testFraction = 0.25) {
+    const train = [], test = [];
+    CLASS_NAMES.forEach((name, classIndex) => {
+      const group = seededShuffle(rows.filter(row => row.species === name), 461 + classIndex);
+      const nTest = Math.max(1, Math.round(group.length * testFraction));
+      test.push(...group.slice(0, nTest));
+      train.push(...group.slice(nTest));
+    });
+    return {
+      train: seededShuffle(train, 2026),
+      test: seededShuffle(test, 2027)
+    };
+  }
+
+  function calculateMetrics(actual, predicted) {
+    const matrix = CLASS_NAMES.map(() => CLASS_NAMES.map(() => 0));
+    actual.forEach((label, i) => matrix[CLASS_NAMES.indexOf(label)][CLASS_NAMES.indexOf(predicted[i])]++);
+    const accuracy = actual.filter((label, i) => label === predicted[i]).length / actual.length;
+    const perClass = CLASS_NAMES.map((label, i) => {
+      const tp = matrix[i][i];
+      const fp = matrix.reduce((sum, row, r) => sum + (r === i ? 0 : row[i]), 0);
+      const fn = matrix[i].reduce((sum, value, c) => sum + (c === i ? 0 : value), 0);
+      const precision = tp + fp ? tp / (tp + fp) : 0;
+      const recall = tp + fn ? tp / (tp + fn) : 0;
+      return { label, precision, recall, f1: precision + recall ? 2 * precision * recall / (precision + recall) : 0 };
+    });
+    return {
+      accuracy,
+      precision: perClass.reduce((s, x) => s + x.precision, 0) / 3,
+      recall: perClass.reduce((s, x) => s + x.recall, 0) / 3,
+      f1: perClass.reduce((s, x) => s + x.f1, 0) / 3,
+      matrix,
+      perClass
+    };
+  }
+
+  function renderRandomForestProject(target) {
     const mount = typeof target === "string" ? document.querySelector(target) : target;
     if (!mount) throw new Error("Project workspace mount element was not found.");
+    if (!global.MLDatasets || !global.MLSupervisedPart3) {
+      throw new Error("The Iris dataset or Random Forest classifier did not load.");
+    }
 
-    const root = el("div", "project-builder");
-    root.appendChild(el("p", "lab-explanation",
-      "Use this planner to move from a real stakeholder problem to a validated machine-learning artifact. Replace the example text with evidence from your own project. A generated brief is a planning document, not a substitute for data collection or model validation."));
+    const dataset = global.MLDatasets.getDataset("iris");
+    const rows = dataset.rows;
+    const split = stratifiedSplit(rows);
+    const root = $("div", "rf-project");
+    root.appendChild($("p", "lab-explanation",
+      "A complete classification workflow: define the problem, inspect the dataset, prepare numeric features, make a stratified hold-out split, train a Random Forest, evaluate unseen observations, interpret feature importance, and make a new prediction."));
 
-    const formCard = el("section", "lab-card");
-    formCard.appendChild(el("h3", "", "Project definition"));
-    const title = field("Project title", "A measurable machine-learning solution", "title");
-    const stakeholder = field("Stakeholder or intended user", "", "stakeholder");
-    const problem = field("Problem and current process", "", "problem", true);
-    const data = field("Dataset, source, licence, and time range", "", "data", true);
-    const targetVariable = field("Target or discovery objective", "", "target");
-    const features = field("Candidate input features", "", "features", true);
-    const algorithm = field("Candidate algorithm(s) and mathematical reason", "", "algorithm", true);
-    const evaluation = field("Evaluation metrics and baseline", "", "evaluation", true);
-    const value = field("Measurable value to the stakeholder", "", "value", true);
-    const risks = field("Risks, limitations, and human oversight", "", "risks", true);
-    const controls = el("div", "lab-controls");
-    [title, stakeholder, problem, data, targetVariable, features, algorithm, evaluation, value, risks]
-      .forEach(item => controls.appendChild(item.label));
-    formCard.appendChild(controls);
-    const generate = el("button", "button button-primary", "Generate project blueprint");
-    generate.type = "button";
-    const exportButton = el("button", "button button-secondary", "Download project brief (.md)");
-    exportButton.type = "button";
-    exportButton.disabled = true;
-    const brief = el("pre", "code-panel");
-    brief.setAttribute("aria-live", "polite");
-    brief.textContent = "Your structured project brief will appear here.";
-    const status = el("p", "lab-result", "");
+    const overview = $("section", "lab-card");
+    overview.append($("p", "eyebrow", "END-TO-END CLASSIFICATION PROJECT"),
+      $("h3", "", "Iris species prediction with Random Forest"),
+      $("p", "lab-explanation", "Problem: identify an Iris flower species from four measured flower dimensions. Intended users: learners exploring classification and model evaluation. This is an educational demonstration, not a botanical field-validation system."));
+    const stats = $("div", "results-grid");
+    [
+      ["Observations", rows.length],
+      ["Input features", FEATURES.length],
+      ["Species classes", CLASS_NAMES.length],
+      ["Training rows", split.train.length],
+      ["Held-out test rows", split.test.length]
+    ].forEach(([label, value]) => {
+      const item = $("div", "metric-card");
+      item.append($("span", "field-label", label), $("strong", "metric-value", String(value)));
+      stats.appendChild(item);
+    });
+    overview.appendChild(stats);
+    root.appendChild(overview);
+
+    const dataCard = $("section", "lab-card");
+    dataCard.append($("h3", "", "1. Dataset and preprocessing"),
+      $("p", "lab-explanation", dataset.description),
+      $("p", "small-note", "Source: UCI Machine Learning Repository — Iris. 150 rows, four numeric measurements, three species labels. The bundled teaching copy is used locally; no data are sent to a server."));
+    const table = $("table", "data-table");
+    const thead = $("thead"), headRow = $("tr");
+    ["Sepal length","Sepal width","Petal length","Petal width","Species"].forEach(label => headRow.appendChild($("th", "", label)));
+    thead.appendChild(headRow);
+    const tbody = $("tbody");
+    rows.slice(0, 8).forEach(row => {
+      const tr = $("tr");
+      [row.sepalLength,row.sepalWidth,row.petalLength,row.petalWidth,row.species].forEach(value => tr.appendChild($("td", "", String(value))));
+      tbody.appendChild(tr);
+    });
+    table.append(thead, tbody);
+    dataCard.append(table, $("p", "small-note", "Preview: first 8 of 150 observations. All four features are numeric and complete in the bundled dataset; no imputation or scaling is required for this tree-based model."));
+    root.appendChild(dataCard);
+
+    const modelCard = $("section", "lab-card");
+    modelCard.append($("h3", "", "2. Train and tune the Random Forest"),
+      $("p", "lab-explanation", "Each tree is fitted to a bootstrap sample. At each split, a random subset of features is considered. The forest combines tree votes; the final class is the one with the largest averaged class probability."));
+    const controls = $("div", "lab-controls");
+    const nTrees = makeRange("Number of trees", 5, 100, 5, 35);
+    const depth = makeRange("Maximum tree depth", 1, 12, 1, 5);
+    const maxFeatures = makeSelect("Features considered at each split", [
+      ["sqrt","Square root of feature count"],
+      ["all","All features"]
+    ], "sqrt");
+    controls.append(nTrees.wrap, depth.wrap, maxFeatures.wrap);
+    modelCard.appendChild(controls);
+    const trainButton = $("button", "button button-primary", "Train / retrain model");
+    trainButton.type = "button";
+    modelCard.appendChild(trainButton);
+    const status = $("p", "lab-result", "Model is ready to train.");
     status.setAttribute("role", "status");
-    status.setAttribute("aria-live", "polite");
-    formCard.append(generate, exportButton, brief, status);
-    root.appendChild(formCard);
+    modelCard.appendChild(status);
+    root.appendChild(modelCard);
 
-    let generatedText = "";
-    function generateBrief() {
-      const entries = [
-        ["Project title", title.input.value],
-        ["Stakeholder", stakeholder.input.value],
-        ["Problem", problem.input.value],
-        ["Dataset and provenance", data.input.value],
-        ["Target or discovery objective", targetVariable.input.value],
-        ["Candidate features", features.input.value],
-        ["Algorithms and mathematical rationale", algorithm.input.value],
-        ["Evaluation and baseline", evaluation.input.value],
-        ["Measurable stakeholder value", value.input.value],
-        ["Risks and oversight", risks.input.value]
-      ];
-      const missing = entries.filter(entry => !entry[1].trim()).map(entry => entry[0]);
-      if (missing.length) {
-        status.textContent = "Complete these planning fields before generating: " + missing.join(", ") + ".";
-        return;
-      }
-      generatedText = [
-        "# " + entries[0][1].trim(),
-        "",
-        ...entries.slice(1).flatMap(entry => ["## " + entry[0], entry[1].trim(), ""]),
-        "## Development workflow",
-        ...STAGES.flatMap(stage => ["### " + stage.title, ...stage.tasks.map(task => "- [ ] " + task), ""]),
-        "## Evidence still required",
-        "- [ ] Dataset licence, provenance, and data quality verified.",
-        "- [ ] Baseline and validation protocol documented.",
-        "- [ ] Final metrics computed on an untouched test set.",
-        "- [ ] Model limitations and stakeholder risks reviewed.",
-        "- [ ] Digital artifact tested with representative users."
-      ].join("\n");
-      brief.textContent = generatedText;
-      exportButton.disabled = false;
-      status.textContent = "Blueprint generated. Replace assumptions with verified project evidence before presenting it.";
-    }
-
-    generate.addEventListener("click", generateBrief);
-    exportButton.addEventListener("click", () => {
-      if (!generatedText) return;
-      const blob = new Blob([generatedText], { type: "text/markdown;charset=utf-8" });
-      const url = global.URL.createObjectURL(blob);
-      const anchor = el("a");
-      anchor.href = url;
-      anchor.download = "machine-learning-project-brief.md";
-      anchor.click();
-      global.setTimeout(() => global.URL.revokeObjectURL(url), 1000);
-      status.textContent = "Project brief download prepared.";
+    const evaluation = $("section", "lab-card");
+    evaluation.append($("h3", "", "3. Held-out model evaluation"),
+      $("p", "lab-explanation", "The test observations are held out from fitting. Metrics below are recalculated whenever the forest settings change."));
+    const metricGrid = $("div", "results-grid");
+    const metricEls = {};
+    [["Accuracy","accuracy"],["Macro precision","precision"],["Macro recall","recall"],["Macro F1","f1"]].forEach(([label,key]) => {
+      const card = $("div", "metric-card");
+      card.append($("span", "field-label", label));
+      metricEls[key] = $("strong", "metric-value", "—");
+      card.appendChild(metricEls[key]);
+      metricGrid.appendChild(card);
     });
+    evaluation.appendChild(metricGrid);
+    const matrixTitle = $("h4", "", "Confusion matrix");
+    const matrix = $("div", "plot-container");
+    const matrixTable = $("table", "data-table");
+    matrix.appendChild(matrixTable);
+    const interpretation = $("p", "lab-result", "");
+    evaluation.append(matrixTitle, matrix, interpretation);
+    root.appendChild(evaluation);
 
-    const checklistCard = el("section", "lab-card");
-    checklistCard.append(el("h3", "", "Project execution checklist"),
-      el("p", "lab-explanation", "Tick each task as evidence is completed. Progress is shown for this page session; it is not saved to a server."));
-    const progress = el("div", "progress-track");
-    const progressBar = el("div", "progress-bar");
-    progress.appendChild(progressBar);
-    progress.setAttribute("role", "progressbar");
-    progress.setAttribute("aria-valuemin", "0");
-    progress.setAttribute("aria-valuemax", "100");
-    progress.setAttribute("aria-valuenow", "0");
-    const progressText = el("p", "lab-result", "0 of 32 tasks completed (0%).");
-    checklistCard.append(progress, progressText);
+    const importanceCard = $("section", "lab-card");
+    importanceCard.append($("h3", "", "4. Feature importance"),
+      $("p", "lab-explanation", "Importance is the normalized reduction in split impurity attributed to each feature across the forest. It describes model reliance in this fitted forest; it does not establish causation."));
+    const importanceList = $("div", "rf-importance");
+    importanceCard.appendChild(importanceList);
+    root.appendChild(importanceCard);
 
-    const allCheckboxes = [];
-    STAGES.forEach((stage, stageIndex) => {
-      const group = el("section", "project-stage");
-      group.appendChild(el("h4", "", stage.title));
-      stage.tasks.forEach((task, taskIndex) => {
-        const label = el("label", "checklist-item");
-        const checkbox = el("input");
-        checkbox.type = "checkbox";
-        checkbox.name = "stage-" + stageIndex + "-task-" + taskIndex;
-        label.append(checkbox, el("span", "", task));
-        group.appendChild(label);
-        allCheckboxes.push(checkbox);
-        checkbox.addEventListener("change", updateProgress);
+    const predictor = $("section", "lab-card");
+    predictor.append($("h3", "", "5. Try a new flower"),
+      $("p", "lab-explanation", "Adjust the four measurements to create a new flower profile. The trained forest will calculate class probabilities and return its predicted species."));
+    const predictionControls = $("div", "lab-controls");
+    const predictionFields = FEATURES.map(([key,label,min,max,step,value]) => {
+      const field = makeRange(label, min, max, step, value);
+      predictionControls.appendChild(field.wrap);
+      return { key, field };
+    });
+    const predictButton = $("button", "button button-primary", "Predict species");
+    predictButton.type = "button";
+    const prediction = $("div", "output-panel", "Train the model, then request a prediction.");
+    predictor.append(predictionControls, predictButton, prediction);
+    root.appendChild(predictor);
+
+    const limitations = $("section", "lab-card");
+    limitations.append($("h3", "", "6. Interpretation and limitations"),
+      $("ul", "learning-outcomes"));
+    const list = limitations.querySelector("ul");
+    [
+      "The split is stratified and reproducible; the test set is not used to fit the forest.",
+      "Tree ensembles can model nonlinear boundaries and feature interactions without feature scaling.",
+      "A small, clean, classic dataset is useful for teaching but does not represent every flower population or measurement setting.",
+      "The test metrics estimate performance on this hold-out sample; they are not a guarantee of future accuracy.",
+      "Feature importance can be biased toward features with many possible split points and should be interpreted cautiously."
+    ].forEach(text => list.appendChild($("li", "", text)));
+    root.appendChild(limitations);
+
+    let model = null;
+    let currentMetrics = null;
+
+    function makeRange(labelText, min, max, step, value) {
+      const wrap = $("label", "form-field");
+      wrap.appendChild($("span", "field-label", labelText));
+      const input = $("input", "text-input");
+      input.type = "range"; input.min = min; input.max = max; input.step = step; input.value = value;
+      const output = $("strong", "metric-value", String(value));
+      input.addEventListener("input", () => { output.textContent = input.value; });
+      wrap.append(input, output);
+      return { wrap, input, output };
+    }
+    function makeSelect(labelText, options, value) {
+      const wrap = $("label", "form-field");
+      wrap.appendChild($("span", "field-label", labelText));
+      const select = $("select", "text-input");
+      options.forEach(([v,label]) => { const option = $("option", "", label); option.value = v; select.appendChild(option); });
+      select.value = value; wrap.appendChild(select);
+      return { wrap, input: select };
+    }
+    function renderEvaluation(metrics) {
+      Object.keys(metricEls).forEach(key => { metricEls[key].textContent = fmt(metrics[key] * 100, 1) + "%"; });
+      matrixTable.replaceChildren();
+      const header = $("tr");
+      ["Actual / predicted", ...CLASS_NAMES].forEach(value => header.appendChild($("th", "", value)));
+      const thead = $("thead"); thead.appendChild(header);
+      const body = $("tbody");
+      metrics.matrix.forEach((row, i) => {
+        const tr = $("tr"); tr.appendChild($("th", "", CLASS_NAMES[i]));
+        row.forEach(value => tr.appendChild($("td", "", String(value))));
+        body.appendChild(tr);
       });
-      checklistCard.appendChild(group);
+      matrixTable.append(thead, body);
+      interpretation.textContent = "The model correctly classified " +
+        Math.round(metrics.accuracy * split.test.length) + " of " + split.test.length +
+        " held-out flowers. Macro metrics give each species equal weight.";
+    }
+    function renderImportance(values) {
+      importanceList.replaceChildren();
+      FEATURES.forEach((feature, i) => {
+        const row = $("div", "rf-importance-row");
+        const label = $("span", "", feature[1]);
+        const track = $("div", "rf-importance-track");
+        const bar = $("div", "rf-importance-bar");
+        const value = values[i] || 0;
+        bar.style.width = (value * 100) + "%";
+        track.appendChild(bar);
+        row.append(label, track, $("strong", "", fmt(value * 100, 1) + "%"));
+        importanceList.appendChild(row);
+      });
+    }
+    function train() {
+      try {
+        const XTrain = split.train.map(row => FEATURES.map(f => row[f[0]]));
+        const yTrain = split.train.map(row => row.species);
+        const XTest = split.test.map(row => FEATURES.map(f => row[f[0]]));
+        const yTest = split.test.map(row => row.species);
+        model = new global.MLSupervisedPart3.RandomForestClassifier({
+          nEstimators: Number(nTrees.input.value),
+          maxDepth: Number(depth.input.value),
+          maxFeatures: maxFeatures.input.value,
+          criterion: "gini",
+          randomState: 461
+        });
+        model.fit(XTrain, yTrain);
+        const predicted = model.predict(XTest);
+        currentMetrics = calculateMetrics(yTest, predicted);
+        renderEvaluation(currentMetrics);
+        renderImportance(model.featureImportances);
+        status.textContent = "Training complete: " + model.trees.length + " trees fitted on " + split.train.length + " training rows.";
+        prediction.textContent = "Model trained. Adjust the flower measurements and select Predict species.";
+      } catch (error) {
+        status.textContent = "Training error: " + error.message;
+      }
+    }
+    trainButton.addEventListener("click", train);
+    predictButton.addEventListener("click", () => {
+      if (!model) { prediction.textContent = "Train the model first."; return; }
+      const values = predictionFields.map(item => Number(item.field.input.value));
+      const probabilities = model.predictProba([values])[0];
+      const predicted = model.predict([values])[0];
+      prediction.replaceChildren(
+        $("h4", "", "Predicted species: " + predicted),
+        $("p", "lab-explanation", "Forest probability estimates (averaged across trees):")
+      );
+      CLASS_NAMES.forEach((name, i) => {
+        const line = $("p", "small-note", name + ": " + fmt(probabilities[i] * 100, 1) + "%");
+        prediction.appendChild(line);
+      });
     });
 
-    function updateProgress() {
-      const completed = allCheckboxes.filter(input => input.checked).length;
-      const percentage = Math.round(completed / allCheckboxes.length * 100);
-      progressBar.style.width = percentage + "%";
-      progress.setAttribute("aria-valuenow", String(percentage));
-      progressText.textContent = completed + " of " + allCheckboxes.length +
-        " tasks completed (" + percentage + "%).";
-    }
+    const source = $("a", "text-link", "Open the UCI Iris dataset source");
+    source.href = dataset.provenance.url;
+    source.target = "_blank"; source.rel = "noopener noreferrer";
+    dataCard.appendChild(source);
 
-    root.appendChild(checklistCard);
     mount.replaceChildren(root);
-    return { element: root, stages: STAGES.length, tasks: allCheckboxes.length };
+    train();
+    return { element: root, rows: rows.length, trainRows: split.train.length, testRows: split.test.length };
   }
 
-  global.renderProjectBuilder = renderProjectBuilder;
-  global.MLProjectBuilder = Object.freeze({
-    render: renderProjectBuilder,
-    stages: STAGES
-  });
-  if (typeof module !== "undefined" && module.exports) {
-    module.exports = { renderProjectBuilder, stages: STAGES };
-  }
+  global.renderProjectBuilder = renderRandomForestProject;
+  global.MLProjectBuilder = Object.freeze({ render: renderRandomForestProject, project: "Iris Random Forest classification" });
+  if (typeof module !== "undefined" && module.exports) module.exports = { renderProjectBuilder: renderRandomForestProject };
 })(typeof window !== "undefined" ? window : globalThis);
