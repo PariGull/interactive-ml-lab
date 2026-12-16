@@ -1,12 +1,12 @@
-# Machine Learning Unlocked
+# Machine Learning, Made Interactive
 
 **Explore · Experiment · Understand**
 
 A browser-based machine-learning playground with interactive algorithms, mathematical explanations, animated demonstrations, simulations, model evaluation, and practical digital tools.
 
-## Selected algorithm scope
+## Competition course coverage
 
-This website focuses only on these ten algorithms:
+The mandatory course topics follow the competition brief: the eight foundations, seven supervised methods, three unsupervised methods (including manifold learning), and the integrated face-detection pipeline. Gradient Boosting is included as an additional ensemble method.
 
 1. K-Nearest Neighbors (KNN)
 2. Naive Bayes (Gaussian Naive Bayes implementation)
@@ -29,7 +29,9 @@ This website focuses only on these ten algorithms:
 - Three computed model-comparison experiments: classification, regression, and clustering.
 - Five functional browser tools: study-score estimator, Naive Bayes probability checker, customer segment finder, Logistic Regression threshold explorer, and crop-yield teaching estimator.
 - Three public dataset references, ten Python/scikit-learn examples, and at least thirty assessment questions.
-- A complete Iris classification project with stratified held-out evaluation, plus an editable end-to-end project planner, data provenance notes, model evaluation tools, and browser-based validation suite.
+- A complete end-to-end Iris species classification project using a Random Forest: stratified train/test split, adjustable forest size and depth, held-out metrics, confusion matrix, feature importance, and live prediction from user-entered flower measurements.
+- Manifold learning lab with computed classical MDS and Isomap embeddings of a Swiss-roll dataset; LLE is explained conceptually.
+- Image upload and browser-native face-detection demonstration where the FaceDetector API is supported. Unsupported browsers are clearly identified; no detection result is fabricated.
 
 The 3D point clouds and algorithm animations are educational illustrations. The model-comparison workbench and digital artifacts perform local calculations. Bundled datasets are synthetic unless explicitly identified as public dataset references.
 
@@ -105,6 +107,10 @@ Three bundled teaching datasets (study-hours regression, two-class classificatio
 ## Validation
 
 Open **Assessment → Algorithm validation checks** and run the suite. It performs deterministic smoke tests for core utilities, selected algorithm implementations, and required workspace renderers. The test suite reports browser results only after it is run; do not claim a pass without executing it.
+
+## Deployment
+
+Vercel project: `machine-learning-made-interactive` (static site; no build step required).
 
 ## GitHub Pages
 
